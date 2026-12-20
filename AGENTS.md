@@ -2,11 +2,17 @@
 
 ## Project structure and module organization
 
-This repository is a Vue 3 single-page application built with Vite. Application code lives in `src/`: `main.js` mounts the layout, which renders the sole resume page directly; `components/` contains the resume, experience, and layout components, and Vite resolves `@resume` to the ignored `src/conf/resume.js` when present or `src/conf/resume.example.js` otherwise. Local builds include the selected data. Keep bundled images in `src/assets/img/` and the maintained Bootstrap 4 Sass in `src/style/`. Native badges and progress bars replace BootstrapVue. `vite.config.mjs` configures the build, `build/build.js` provides optional bundle analysis, and `config/base-path.js` normalizes `BASE_PATH`. Vite copies static crawler files from `public/`. Tests live in `test/node/`, `test/unit/`, and `test/e2e/`; their configuration is at the repository root. Production output is generated in ignored `dist/` and must not be edited by hand.
+This Vue 3 single-page app renders the resume directly. `src/main.js` mounts the layout from `src/components/` and imports `src/style/bootstrap.scss`, the single Sass entry point for Bootstrap 4 and the resume styles. Keep bundled images in `src/assets/img/`.
+
+Vite resolves `@resume` to the ignored `src/conf/resume.js` when present or `src/conf/resume.example.js` otherwise. Local builds include the selected data. Vitest always uses the example.
+
+Configure Autoprefixer in `vite.config.mjs` and lint rules in `eslint.config.js`. Vite copies `public/` into the generated `dist/` directory. Do not edit build output by hand. `build/build.js` handles optional bundle analysis, and `scripts/validate-pages.js` checks the Pages artifact.
 
 ## Build, test, and development commands
 
 Use Node.js 22, at least 22.12.0. The project does not declare an `engines` field. GitHub Actions uses `npm install` without dependency caching. Locally, use pnpm for dependency operations with the committed `pnpm-lock.yaml`; run lifecycle scripts through npm. Preserve the lockfile policy and do not add `packageManager`, Corepack, or installer automation.
+
+Keep security overrides in `pnpm-workspace.yaml` and `package.json` in sync so local pnpm installs and npm installs in CI use the same constraints.
 
 - `pnpm install --frozen-lockfile` installs the dependency graph recorded in `pnpm-lock.yaml`.
 - `npm run e2e:install` installs the Chromium browser used by end-to-end tests.

@@ -12,15 +12,13 @@
 
 ## 下载
 
-进入 [Releases](https://github.com/chengchuu/json-to-resume/releases) 页面下载最新版本：
-
-![Releases](./images/json-to-resume-releases-145811-w800.png)
+```bash
+git clone --filter=blob:none "https://github.com/chengchuu/json-to-resume.git"
+```
 
 ## 使用指南
 
 将 `src/conf/resume.example.js` 复制为 `src/conf/resume.js`，再编辑个人简历。新增或删除个人文件后，请重启开发服务器。文件不存在时，项目使用示例数据。
-
-Git 会忽略个人文件，但本地构建的 `dist/` 仍会包含个人数据。发布前请确认构建内容。
 
 | 字段 | 说明 | 示例 |
 |:-----------------|:-------------------|:----------------------------------|
@@ -38,8 +36,10 @@ Git 会忽略个人文件，但本地构建的 `dist/` 仍会包含个人数据�
 
 ### 安装依赖
 
+推荐使用 npmmirror 镜像安装依赖。
+
 ```bash
-npm install
+npm i --registry=https://registry.npmmirror.com
 ```
 
 ### 运行项目

@@ -33,7 +33,7 @@
     "@eslint/js": "^9.35.0",
     "@html-eslint/eslint-plugin": "^0.47.0",
     "@html-eslint/parser": "^0.47.0",
-    "@playwright/test": "1.55.0",
+    "@playwright/test": "1.55.1",
     "@stylistic/eslint-plugin": "^4.4.1",
     "@vitejs/plugin-vue": "6.0.10",
     "@vitest/coverage-v8": "5.0.5",
@@ -47,12 +47,15 @@
     "husky": "^9.1.7",
     "jsdom": "26.1.0",
     "lint-staged": "^16.1.5",
-    "mazey": "^5.9.1",
     "postcss": "^8.5.6",
     "rollup-plugin-visualizer": "7.1.1",
     "sass": "1.77.8",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vitest": "5.0.5"
+  },
+  "overrides": {
+    "glob@13": "^14.0.6",
+    "minimatch@10": "^11.0.8"
   },
   "lint-staged": {
     "*.{js,mjs,vue,html}": "eslint --fix"

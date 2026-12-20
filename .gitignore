@@ -1,7 +1,4 @@
 # Cache & Log
-server/
-mazey-ui/
-.sass-cache
 package-lock.json
 yarn.lock
 .DS_Store
@@ -11,10 +8,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 test/unit/coverage
-test/e2e/reports
 playwright-report/
 test-results/
-selenium-debug.log
 .idea
 *.cheng.js
 /src/conf/resume.js
