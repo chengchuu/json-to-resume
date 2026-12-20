@@ -62,6 +62,20 @@ describe("resume rendering", () => {
     wrapper.unmount();
   });
 
+  it("allows only opted-in projects to split across printed pages", () => {
+    const wrapper = mount(Experience, {
+      props: {
+        title: "Projects",
+        colon: ": ",
+        projects: [{ name: "Short" }, { name: "Long", allowPrintBreak: true }],
+      },
+    });
+    const entries = wrapper.findAll(".resume-experience");
+    expect(entries[0].classes()).not.toContain("allow-print-break");
+    expect(entries[1].classes()).toContain("allow-print-break");
+    wrapper.unmount();
+  });
+
   it("hides an empty experience section", () => {
     const wrapper = mount(Experience, { props: { projects: [], title: "Empty", colon: ":" } });
     expect(wrapper.classes()).toContain("hide");

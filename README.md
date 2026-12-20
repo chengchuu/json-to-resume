@@ -32,6 +32,12 @@ git clone --filter=blob:none "https://github.com/chengchuu/json-to-resume.git"
 | skills           | 技能               | 喂猫、遛狗、拍照、旅游、铲猫砂    |
 | others           | 其他               | ⾃我总结、个人优势、职业资格       |
 
+### 打印分页
+
+打印时，浏览器会尽量将每条经历或每个项目保留在同一页。如果页尾留白过多，可在较长的条目中设置 `allowPrintBreak: true`，允许内容跨页。建议用 `<p>` 或 `<li>` 划分段落，方便浏览器选择分页位置。
+
+如果希望某句话尽量保持完整，可在描述中使用 `<span class="keep-together">重要内容</span>`。
+
 ## 本地启动
 
 ### 安装依赖

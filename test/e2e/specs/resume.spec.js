@@ -50,6 +50,12 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   await page.emulateMedia({ media: "print" });
   await expect(entries.first()).toBeHidden();
   await expect(entries.last()).toBeVisible();
+  await expect(entries.last()).toHaveCSS("break-inside", "avoid");
+  await expect(entries.last().locator(".content-title")).toHaveCSS("break-after", "avoid");
+  await entries.last().evaluate(element => element.classList.add("allow-print-break"));
+  await expect(entries.last()).toHaveCSS("break-inside", "auto");
+  await expect(entries.last().locator(".content-description")).toHaveCSS("orphans", "3");
+  await expect(entries.last().locator(".content-description")).toHaveCSS("widows", "3");
   await entries.evaluateAll(items => items.forEach(item => item.classList.add("hide-in-print")));
   await expect(entries.last()).toBeHidden();
   await expect(work.getByRole("heading", { name: "工作经历" })).toBeVisible();

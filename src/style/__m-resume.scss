@@ -597,9 +597,33 @@ $colours: map-merge(
     display: none;
   }
 
-  .hide-in-print {
-    @media print {
+  @media print {
+    .hide-in-print {
       display: none;
+    }
+
+    .resume-experience:not(.allow-print-break),
+    .content-title,
+    .resume-experience p,
+    .resume-experience li,
+    .project-detail,
+    .products-badges,
+    .keep-together {
+      break-inside: avoid;
+    }
+
+    .content-title {
+      break-after: avoid;
+    }
+
+    span.keep-together {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .resume-experience {
+      orphans: 3;
+      widows: 3;
     }
   }
 

@@ -1,7 +1,10 @@
 <template>
   <div class="resume-item" :class="{ 'hide': projects.length === 0 }">
     <h3>{{ title }}</h3>
-    <div :class="`resume-experience ${project.hideInPrint ? 'hide-in-print' : ''}`" v-for="(project, index) in projects" :key="`resume-experience-${index}`">
+    <div v-for="(project, index) in projects" :key="`resume-experience-${index}`"
+      class="resume-experience"
+      :class="{ 'hide-in-print': project.hideInPrint, 'allow-print-break': project.allowPrintBreak }"
+    >
       <div class="resume-experience-timeline">
         <div class="timeline-line-before"></div>
         <div class="timeline-circle"></div>
