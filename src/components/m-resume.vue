@@ -11,7 +11,7 @@
           <ul v-for="side in ['left', 'right']" :key="side">
             <li v-for="(info, index) in resume.personInfo[side]" :key="index">
               <span class="resume-info-name">{{ info.labelKey ? $t(`fields.${info.labelKey}`) : info.label }}{{ $t("punctuation.colon") }}</span>
-              <span v-html="info.value"></span><span v-if="info.startDate" class="resume-small">{{ dateNote(info) }}</span>
+              <span v-if="info.valueHtml != null" v-html="info.valueHtml"></span><span v-else>{{ info.value }}</span><span v-if="info.startDate" class="resume-small">{{ dateNote(info) }}</span>
             </li>
           </ul>
         </div>
@@ -52,7 +52,8 @@
                 [<a :href="patent.link" target="_blank" rel="noopener">{{ patent.linkContent }}</a>]
               </span>
             </span>
-            <span v-if="patent.description" v-html="patent.description"></span>
+            <span v-if="patent.descriptionHtml != null" v-html="patent.descriptionHtml"></span>
+            <span v-else-if="patent.description">{{ patent.description }}</span>
           </div>
         </div>
       </div>
@@ -60,7 +61,7 @@
       <div class="resume-footer">
         <div class="footer-line"></div>
         <div class="footer-content">
-          <span>Made with 💖 by <a class="author" href="https://github.com/chengchuu" target="_blank" rel="noopener">Cheng</a>（End）</span>
+          <span>{{ $t("footer.credit") }} <a class="author" href="https://github.com/chengchuu" target="_blank" rel="noopener">Cheng</a>{{ $t("footer.end") }}</span>
         </div>
         <div class="footer-line"></div>
       </div>
@@ -70,7 +71,8 @@
 
 <script>
 import { formatMonth } from "../i18n/index.js";
-import resume from "@resume";
+import source from "@resume";
+import { localizeResume } from "../i18n/localize-resume.js";
 import MResumeExperience from "./m-resume-experience.vue";
 
 export default {
@@ -80,7 +82,7 @@ export default {
   },
   data () {
     return {
-      resume,
+      resume: localizeResume(source, this.$i18n.locale),
     };
   },
   methods: {

@@ -1,22 +1,16 @@
 import { createI18n } from "vue-i18n";
 import zhCN from "./zh-CN.js";
-import zhTW from "./zh-TW.js";
 import enUS from "./en-US.js";
 
 const defaultLocale = "zh-CN";
-export const messages = { "zh-CN": zhCN, "zh-TW": zhTW, "en-US": enUS };
+export const messages = { "zh-CN": zhCN, "en-US": enUS };
 
 export function resolveLocale (language = defaultLocale) {
-  let locale;
   try {
-    locale = new Intl.Locale(language);
+    return new Intl.Locale(language).language === "en" ? "en-US" : defaultLocale;
   } catch {
     return defaultLocale;
   }
-  if (Object.hasOwn(messages, locale.baseName)) return locale.baseName;
-  if (locale.language === "en") return "en-US";
-  if (locale.language === "zh" && locale.maximize().script === "Hant") return "zh-TW";
-  return defaultLocale;
 }
 
 export function formatMonth (date, t) {

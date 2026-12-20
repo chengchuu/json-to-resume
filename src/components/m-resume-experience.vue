@@ -20,7 +20,7 @@
               <span v-if="project.iconLink" class="project-logo">
                 <i class="icon" :style="{ backgroundImage: `url(${project.iconLink})` }"></i>
               </span>
-              <span v-html="project.name"></span>
+              <span>{{ project.name }}</span>
               <span class="project-badges">
                 <span v-for="(tag, index) in project.tags"
                   :key="`project-badges-${index}`"
@@ -44,10 +44,17 @@
             <span>{{ project.position }}</span>
           </div>
         </div>
-        <div class="content-description" v-html="project.description"></div>
+        <div class="content-description">
+          <div v-if="project.descriptionHtml != null" v-html="project.descriptionHtml"></div>
+          <template v-else>{{ project.description }}</template>
+          <ul v-if="project.highlights?.length" class="list-group list-group-flush resume-list-circle">
+            <li v-for="highlight in project.highlights" :key="highlight.id" class="list-group-item">{{ highlight.text }}</li>
+          </ul>
+        </div>
         <div class="project-detail" v-for="(detail, index) in project.details" :key="`project-detail-${index}`">
           <div class="detail-name">{{ detail.name }}{{ $t("punctuation.colon") }}</div>
-          <div class="detail-content" v-html="detail.value"></div>
+          <div v-if="detail.valueHtml != null" class="detail-content" v-html="detail.valueHtml"></div>
+          <div v-else class="detail-content">{{ detail.value }}</div>
         </div>
         <div class="products-badges">
           <component v-for="(product, index) in project.products"

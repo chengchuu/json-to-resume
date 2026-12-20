@@ -14,7 +14,7 @@
     "build": "cross-env BASE_PATH=/ node build/build.js",
     "build:pages": "cross-env BASE_PATH=/json-to-resume/ node build/build.js",
     "validate:pages": "node scripts/validate-pages.js",
-    "test:node": "node --test test/node/pages-path.spec.js",
+    "test:node": "node --test test/node/pages-path.spec.js test/node/resume-profile.spec.js",
     "unit": "vitest run --coverage",
     "e2e": "playwright test",
     "test": "npm run test:node && npm run unit && npm run e2e",

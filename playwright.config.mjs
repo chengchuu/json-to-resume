@@ -18,6 +18,7 @@ export default defineConfig({
   },
   webServer: {
     command: commands[mode],
+    env: { RESUME_PROFILE: "example" },
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120000,

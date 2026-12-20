@@ -15,6 +15,10 @@ export default {
     present: "至今",
     note: "（{range}）",
   },
+  footer: {
+    credit: "💖 制作人：",
+    end: "（完）",
+  },
   sections: {
     basicInfo: "基本信息",
     workExperience: "工作经历",

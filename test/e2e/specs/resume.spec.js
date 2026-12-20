@@ -27,29 +27,33 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
 
   await page.goto("./");
   await expect(page).toHaveURL(baseURL);
-  await expect(page).toHaveTitle("猫宁-初级喂猫师-2年");
+  await expect(page).toHaveTitle("猫宁-初级喂猫师");
   await expect(page.locator(".resume-title h1")).toHaveText("初级喂猫师");
   await expect(page.locator(".project-badge").first()).toBeVisible();
   await expect(page.locator(".skill-progress .progress-bar").first()).toBeVisible();
-  await expect(page.locator(".resume-footer")).toContainText("Made with 💖 by Cheng（End）");
+  await expect(page.locator(".resume-footer")).toContainText("💖 制作人： Cheng（完）");
   const progress = page.getByRole("progressbar", { name: "喂猫", exact: true });
   await expect(progress).toHaveAttribute("aria-valuenow", "95");
   const fraction = await progress.evaluate(bar => bar.offsetWidth / bar.parentElement.offsetWidth);
   expect(fraction).toBeCloseTo(0.95, 2);
   await expect(page.locator(".product-badge").first()).toHaveAttribute("href", "https://example.com/");
   await expect(page.locator(".product-badge").first()).toHaveAttribute("target", "_blank");
-  await expect(page.locator(".resume-item.hide")).toBeHidden();
+  await expect(page.locator(".resume-item.hide")).toHaveCount(0);
+  await expect(page.locator(".project-detail")).toHaveCount(2);
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.locator(".resume-info-name").first()).toHaveText("姓名：");
   await expect(page).toHaveURL(baseURL);
   await expect(page.locator(".resume-title h1")).toHaveText("初级喂猫师");
-  await expect(page).toHaveTitle("猫宁-初级喂猫师-2年");
+  await expect(page).toHaveTitle("猫宁-初级喂猫师");
   const work = page.locator(".resume-item").filter({ hasText: "工作经历" });
   const entries = work.locator(".resume-experience");
   await entries.first().evaluate(element => element.classList.add("hide-in-print"));
   await page.emulateMedia({ media: "print" });
+  const highlights = page.locator(".content-description > .resume-list-circle > li");
+  await expect(highlights).toHaveCount(4);
+  await expect(highlights.first()).toHaveCSS("break-inside", "avoid");
   await expect(entries.first()).toBeHidden();
   await expect(entries.last()).toBeVisible();
   await expect(entries.last()).toHaveCSS("break-inside", "avoid");

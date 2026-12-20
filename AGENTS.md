@@ -4,7 +4,7 @@
 
 This Vue 3 single-page app renders the resume directly. `src/main.js` mounts the layout from `src/components/` and imports `src/style/bootstrap.scss`, the single Sass entry point for Bootstrap 4 and the resume styles. Keep bundled images in `src/assets/img/`.
 
-Vite resolves `@resume` to the ignored `src/conf/resume.js` when present or `src/conf/resume.example.js` otherwise. Local builds include the selected data. Vitest always uses the example.
+Select one profile through `RESUME_PROFILE` in the environment or `.env.local` (default `example`). `config/resume-profile.js` maps `@resume` to `src/conf/resume.<profile>.js` and `@resume-zh-CN` and `@resume-en-US` to matching `src/i18n/<locale>.<profile>.js` files. Reject invalid suffixes and missing resumes. Never glob personal data or fall back to another profile. Commit only the example and its translation. Restart Vite after adding or removing profile files.
 
 Configure Autoprefixer in `vite.config.mjs` and lint rules in `eslint.config.js`. Vite copies `public/` into the generated `dist/` directory. Do not edit build output by hand. `build/build.js` handles optional bundle analysis, and `scripts/validate-pages.js` checks the Pages artifact.
 
@@ -25,7 +25,7 @@ Keep security overrides in `pnpm-workspace.yaml` and `package.json` in sync so l
 - `npm run preview` previews a root-path build; `npm run preview:pages` previews a Pages build.
 - `npm run lint` checks JavaScript, Vue components, and `index.html` with ESLint 9.
 - `npm run lint:fix` applies supported ESLint fixes.
-- `npm run test:node` checks base-path normalization and prevents artifact path traversal.
+- `npm run test:node` checks base paths, artifact path traversal, and profile isolation.
 - `npm run unit` runs Vitest component tests with jsdom and V8 coverage.
 - `npm run e2e` runs the Playwright Chromium suite.
 - `npm run test` runs the Node, unit, and end-to-end suites in sequence.
@@ -37,13 +37,15 @@ Follow `.editorconfig`: use UTF-8, LF line endings, two-space indentation, a fin
 
 ## Internationalization
 
-Use Vue I18n in Composition mode with the global `$t` helper in templates. Keep section headings, standard field labels, date formats, and punctuation in the locale dictionaries under `src/i18n/`. Use `labelKey` for standard personal information fields and `label` for custom text. Preserve custom labels, titles, values, and body content verbatim.
+Use Vue I18n in Composition mode with the global `$t` helper in templates. Keep section headings, standard field labels, date formats, and punctuation in the locale dictionaries under `src/i18n/`. Use `labelKey` for standard personal information fields and `label` for custom text.
 
 Use `YYYY-MM` for `startDate` and `endDate`. An explicit `endDate: null` means the entry is ongoing. Omit both fields for undated entries. Use empty arrays to hide optional sections. Keep the example and README aligned with the current schema without maintaining legacy aliases.
 
-Resolve the resume's BCP 47 `locale` in `src/i18n/index.js`. Prefer an exact dictionary match, then map Traditional Chinese to `zh-TW` and English to `en-US`. Default to `zh-CN`. Set the document language to the resolved locale.
+Support `zh-CN` and `en-US` in both the template and the example resume. Resolve BCP 47 tags in `src/i18n/index.js` and set the document language to the selected dictionary. Default to `zh-CN`.
 
-To add a language, create a dictionary with the same keys as `zh-CN.js`, register it in `src/i18n/index.js`, and update the README and locale tests. Verify headings, punctuation spacing, and document language. Preserve the existing print pagination rules.
+Write original strings in the profile using `defaultLocale` and select the display language with `locale`. Apply sparse translations by stable string ID in `src/i18n/localize-resume.js`. IDs must be unique within each list. Both personal information columns share one ID namespace. Each highlight has an `id` and `text`. Preserve source order, dates, URLs, styling, levels and print flags. Missing translations retain original text. Explicit empty strings stay empty. Warn in development for missing translation files and unknown IDs.
+
+Render ordinary text and `highlights` with Vue interpolation. Only explicit `descriptionHtml` and `valueHtml` fields may contain trusted HTML. Preserve list markup and print pagination. When adding text fields, update the resolver, bilingual example, README, and regression tests.
 
 ## Visual design
 
@@ -53,7 +55,7 @@ Preserve the resume's original color palette, visual style, and print pagination
 
 ## Testing guidelines
 
-Vitest discovers `test/unit/specs/**/*.spec.js` and mounts Vue 3 components with Vue Test Utils 2. Coverage includes application JS and Vue files except `main.js`, with LCOV and text reports under `test/unit/coverage/` and no threshold. Node checks live in `test/node/` and browser scenarios in `test/e2e/specs/`; these are excluded from Vitest discovery. Playwright starts the development server by default, or the matching preview for `E2E_MODE=preview` or `pages`. Check direct loading and refresh at the site root, badges, progress accessibility, print visibility, browser errors, and failed local resources. Generated reports are ignored. Before submitting, run lint and all tests, then build and browser-test each production base path sequentially. Run `validate:pages` after the Pages build.
+Vitest discovers `test/unit/specs/**/*.spec.js` and mounts Vue 3 components with Vue Test Utils 2. Coverage includes application JS and Vue files except `main.js`, with LCOV and text reports under `test/unit/coverage/` and no threshold. Node checks live in `test/node/` and browser scenarios in `test/e2e/specs/`; these are excluded from Vitest discovery. Playwright starts the development server by default, or the matching preview for `E2E_MODE=preview` or `pages`. Check direct loading and refresh at the site root, badges, progress accessibility, print visibility, browser errors, and failed local resources. Generated reports are ignored. Vitest and the Playwright development server select the example. Set `RESUME_PROFILE=example` when building for preview tests if a local profile is configured. Before submitting, run lint and all tests, then build and browser-test each production base path sequentially. Run `validate:pages` after the Pages build.
 
 ## Framework and build boundaries
 

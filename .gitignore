@@ -11,8 +11,17 @@ test/unit/coverage
 playwright-report/
 test-results/
 .idea
-*.cheng.js
+# Local profiles and translations
+.env.local
+.env.*.local
 /src/conf/resume.js
+/src/conf/resume.*.js
+!/src/conf/resume.example.js
+/src/i18n/en-US.*.js
+/src/i18n/zh-CN.*.js
+!/src/i18n/en-US.example.js
+!/src/i18n/zh-CN.example.js
+*.cheng.js
 *.suo
 *.ntvs*
 *.njsproj
