@@ -32,11 +32,11 @@
               </span>
             </span>
             <span>
-              <span>{{ project.timeRangeStart }}</span>
+              <span>{{ formatMonth(project.startDate, $t) }}</span>
               &nbsp;
-              <span v-if="project.timeRangeStart && project.timeRangeEnd">-</span>
+              <span v-if="project.startDate && (project.endDate || project.endDate === null)">-</span>
               &nbsp;
-              <span>{{ project.timeRangeEnd }}</span>
+              <span>{{ formatMonth(project.endDate, $t) }}</span>
             </span>
           </div>
           <div class="department">
@@ -46,7 +46,7 @@
         </div>
         <div class="content-description" v-html="project.description"></div>
         <div class="project-detail" v-for="(detail, index) in project.details" :key="`project-detail-${index}`">
-          <div class="detail-name">{{ detail.name }}{{ colon }}</div>
+          <div class="detail-name">{{ detail.name }}{{ $t("punctuation.colon") }}</div>
           <div class="detail-content" v-html="detail.value"></div>
         </div>
         <div class="products-badges">
@@ -73,18 +73,17 @@
 </template>
 
 <script>
+import { formatMonth } from "../i18n/index.js";
+
 export default {
   name: "m-resume-experience",
+  methods: { formatMonth },
   props: {
     projects: {
       type: Array,
       required: true,
     },
     title: {
-      type: String,
-      required: true,
-    },
-    colon: {
       type: String,
       required: true,
     },

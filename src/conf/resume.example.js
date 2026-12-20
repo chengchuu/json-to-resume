@@ -1,32 +1,35 @@
 export default {
+  locale: "zh-CN",
   title: "初级喂猫师",
   pageAndFileName: "猫宁-初级喂猫师-2年",
   personInfo: {
     left: [
       {
-        name: "姓名",
+        labelKey: "name",
         value: "猫宁",
       },
       {
-        name: "性别",
+        labelKey: "gender",
         value: "女",
       },
       {
-        name: "邮箱",
+        labelKey: "email",
         value: "noreply@example.com",
       },
     ],
     right: [
       {
-        name: "院校",
-        value: "江南猫科大学<span class=\"resume-small\">（2017 年 9 月 - 2021 年 6 月）</span>",
+        labelKey: "school",
+        value: "江南猫科大学",
+        startDate: "2017-09",
+        endDate: "2021-06",
       },
       {
-        name: "专业",
+        labelKey: "major",
         value: "生物制猫",
       },
       {
-        name: "学历",
+        labelKey: "degree",
         value: "本科",
       },
     ],
@@ -35,8 +38,8 @@ export default {
     {
       name: "上海兔飞猛进网络科技有限公司",
       iconName: "pixel-rabbit",
-      timeRangeStart: "2022 年 6 月",
-      timeRangeEnd: "至今",
+      startDate: "2022-06",
+      endDate: null,
       tags: [
         {
           name: "动物",
@@ -74,8 +77,8 @@ export default {
     {
       name: "深圳喵步天下教育科技有限公司",
       iconName: "pixel-cat",
-      timeRangeStart: "2021 年 6 月",
-      timeRangeEnd: "2022 年 6 月",
+      startDate: "2021-06",
+      endDate: "2022-06",
       tags: [
         {
           name: "美食",
@@ -105,13 +108,12 @@ export default {
       ],
     },
   ],
-  _projects: [/* Disable */],
   projects: [
     {
       name: "春节期间外高桥保税区上门喂猫",
       iconName: "orange-cat",
-      timeRangeStart: "2023 年 1 月",
-      timeRangeEnd: "2023 年 3 月",
+      startDate: "2023-01",
+      endDate: "2023-03",
       tags: [
         {
           name: "喂猫",
@@ -131,8 +133,8 @@ export default {
     {
       name: "国庆节静安区遛狗服务",
       iconName: "brown-dog",
-      timeRangeStart: "2022 年 9 月",
-      timeRangeEnd: "2022 年 10 月",
+      startDate: "2022-09",
+      endDate: "2022-10",
       tags: [
         {
           name: "喂狗",
@@ -148,8 +150,8 @@ export default {
     {
       name: "遥远的梦 - 海蒂和爷爷的生活",
       iconName: "pink-flower",
-      timeRangeStart: "2021 年 6 月",
-      timeRangeEnd: "2022 年 9 月",
+      startDate: "2021-06",
+      endDate: "2022-09",
       tags: [
         {
           name: "湖泊",
@@ -178,32 +180,7 @@ export default {
       `,
     },
   ],
-  individualProjects: [/* Disable */],
-  _individualProjects: [
-    {
-      name: "项目名字",
-      iconName: "nut-read",
-      timeRangeStart: "",
-      timeRangeEnd: "",
-      tags: [
-        {
-          name: "标签 1",
-          bgc: "blue",
-        },
-        {
-          name: "标签 2",
-          bgc: "green",
-        },
-      ],
-      details: [
-        {
-          name: "详情标题",
-          value: "详情内容",
-        },
-      ],
-    },
-  ],
-  _skills: [/* Disable */],
+  individualProjects: [],
   skills: [
     {
       name: "喂猫",
@@ -238,7 +215,6 @@ export default {
       level: 70,
     },
   ],
-  _others: [/* Disable */],
   others: [
     {
       name: "专利：贵族猫粮•贵芬溶菌酶无谷猫粮",
@@ -257,5 +233,4 @@ export default {
       iconName: "red-cat-pad",
     },
   ],
-  language: "ZH",
 };

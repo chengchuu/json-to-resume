@@ -41,6 +41,8 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   await expect(page.locator(".resume-item.hide")).toBeHidden();
 
   await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(page.locator(".resume-info-name").first()).toHaveText("姓名：");
   await expect(page).toHaveURL(baseURL);
   await expect(page.locator(".resume-title h1")).toHaveText("初级喂猫师");
   await expect(page).toHaveTitle("猫宁-初级喂猫师-2年");

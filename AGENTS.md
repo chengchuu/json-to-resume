@@ -35,9 +35,21 @@ Keep security overrides in `pnpm-workspace.yaml` and `package.json` in sync so l
 
 Follow `.editorconfig`: use UTF-8, LF line endings, two-space indentation, a final newline, and no trailing whitespace. JavaScript follows the ESLint flat configuration with double quotes, semicolons, and trailing commas in multiline structures. Vue 3 templates use `eslint-plugin-vue` correctness rules, and `index.html` uses `@html-eslint`. Name Vue components and files in kebab case, following `m-resume.vue`. Use descriptive camelCase names. Keep compatible Options API components and JavaScript; do not introduce a store or TypeScript without a requirement. Node helpers remain CommonJS; Vite, Vitest, and Playwright configurations use `.mjs`. Do not add broad guards or fallback state around guaranteed internal resume data.
 
+## Internationalization
+
+Use Vue I18n in Composition mode with the global `$t` helper in templates. Keep section headings, standard field labels, date formats, and punctuation in the locale dictionaries under `src/i18n/`. Use `labelKey` for standard personal information fields and `label` for custom text. Preserve custom labels, titles, values, and body content verbatim.
+
+Use `YYYY-MM` for `startDate` and `endDate`. An explicit `endDate: null` means the entry is ongoing. Omit both fields for undated entries. Use empty arrays to hide optional sections. Keep the example and README aligned with the current schema without maintaining legacy aliases.
+
+Resolve the resume's BCP 47 `locale` in `src/i18n/index.js`. Prefer an exact dictionary match, then map Traditional Chinese to `zh-TW` and English to `en-US`. Default to `zh-CN`. Set the document language to the resolved locale.
+
+To add a language, create a dictionary with the same keys as `zh-CN.js`, register it in `src/i18n/index.js`, and update the README and locale tests. Verify headings, punctuation spacing, and document language. Preserve the existing print pagination rules.
+
 ## Visual design
 
-Preserve the resume's original color palette and visual style on desktop, on mobile, and in print. Get explicit user approval before changing colors, typography, spacing, or layout, including changes proposed as bug fixes or accessibility improvements.
+Design and verify the resume for desktop browsers and print/PDF output. Mobile support is out of scope unless the user explicitly requests it. Do not add mobile-specific layouts, breakpoints, or tests, or require separate mobile verification.
+
+Preserve the resume's original color palette, visual style, and print pagination rules. Get explicit user approval before changing colors, typography, spacing, or layout, including changes proposed as bug fixes or accessibility improvements.
 
 ## Testing guidelines
 

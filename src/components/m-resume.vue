@@ -6,35 +6,25 @@
       </div>
       <!-- 基本信息 -->
       <div class="resume-item">
-        <h3>基本信息</h3>
+        <h3>{{ $t("sections.basicInfo") }}</h3>
         <div class="resume-item-content resume-item-between">
-          <ul>
-            <li v-for="( info, index ) in resume.personInfo.left"
-              :key="`resume-person-info-left-${index}`"
-            >
-              <span class="resume-info-name">{{ info.name }}{{ colon }}</span>
-              <span v-html="info.value"></span>
-            </li>
-          </ul>
-          <ul>
-            <li v-for="( info, index) in resume.personInfo.right"
-              :key="`resume-person-info-right-${index}`"
-            >
-              <span class="resume-info-name">{{ info.name }}{{ colon }}</span>
-              <span v-html="info.value"></span>
+          <ul v-for="side in ['left', 'right']" :key="side">
+            <li v-for="(info, index) in resume.personInfo[side]" :key="index">
+              <span class="resume-info-name">{{ info.labelKey ? $t(`fields.${info.labelKey}`) : info.label }}{{ $t("punctuation.colon") }}</span>
+              <span v-html="info.value"></span><span v-if="info.startDate" class="resume-small">{{ dateNote(info) }}</span>
             </li>
           </ul>
         </div>
       </div>
       <!-- 工作经历 -->
-      <m-resume-experience :projects="resume.companies" title="工作经历" :colon="colon"></m-resume-experience>
+      <m-resume-experience :projects="resume.companies" :title="$t('sections.workExperience')"></m-resume-experience>
       <!-- 项目经验 -->
-      <m-resume-experience :projects="resume.projects" title="项目经验" :colon="colon"></m-resume-experience>
+      <m-resume-experience :projects="resume.projects" :title="$t('sections.projectExperience')"></m-resume-experience>
       <!-- 个人项目 -->
-      <m-resume-experience :projects="resume.individualProjects" title="个人项目" :colon="colon"></m-resume-experience>
+      <m-resume-experience :projects="resume.individualProjects" :title="$t('sections.personalProjects')"></m-resume-experience>
       <!-- 技能 -->
       <div class="resume-item" :class="{ 'hide': resume.skills.length === 0 }">
-        <h3>技能</h3>
+        <h3>{{ $t("sections.skills") }}</h3>
         <div class="skill-show">
           <div class="skill-item" v-for="(skill, index) in resume.skills" :key="`skill-item-${index}`">
             <span class="skill-name">{{ skill.name }}</span>
@@ -51,7 +41,7 @@
       </div>
       <!-- 其他 -->
       <div class="resume-item" :class="{ 'hide': resume.others.length === 0 }">
-        <h3>其他</h3>
+        <h3>{{ $t("sections.others") }}</h3>
         <div class="patent">
           <div class="patent-item" v-for="( patent, index ) in resume.others" :key="`patent-item-${index}`">
             <span v-if="patent.iconName" :class="`icon-${patent.iconName}`" alt="Patent ICON"></span>
@@ -79,6 +69,7 @@
 </template>
 
 <script>
+import { formatMonth } from "../i18n/index.js";
 import resume from "@resume";
 import MResumeExperience from "./m-resume-experience.vue";
 
@@ -90,10 +81,16 @@ export default {
   data () {
     return {
       resume,
-      colon: resume.language === "ZH" ? "：" : ": ",
     };
   },
+  methods: {
+    dateNote ({ startDate, endDate }) {
+      const range = [startDate, endDate].map(date => formatMonth(date, this.$t)).filter(Boolean).join(" - ");
+      return this.$t("dates.note", { range });
+    },
+  },
   created () {
+    document.documentElement.lang = this.$i18n.locale;
     document.title = this.resume.pageAndFileName;
   },
 };

@@ -27,7 +27,8 @@
     "e2e:pages": "cross-env E2E_MODE=pages playwright test"
   },
   "dependencies": {
-    "vue": "3.5.44"
+    "vue": "3.5.44",
+    "vue-i18n": "11.5.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.35.0",
