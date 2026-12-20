@@ -35,6 +35,10 @@ Keep security overrides in `pnpm-workspace.yaml` and `package.json` in sync so l
 
 Follow `.editorconfig`: use UTF-8, LF line endings, two-space indentation, a final newline, and no trailing whitespace. JavaScript follows the ESLint flat configuration with double quotes, semicolons, and trailing commas in multiline structures. Vue 3 templates use `eslint-plugin-vue` correctness rules, and `index.html` uses `@html-eslint`. Name Vue components and files in kebab case, following `m-resume.vue`. Use descriptive camelCase names. Keep compatible Options API components and JavaScript; do not introduce a store or TypeScript without a requirement. Node helpers remain CommonJS; Vite, Vitest, and Playwright configurations use `.mjs`. Do not add broad guards or fallback state around guaranteed internal resume data.
 
+## Visual design
+
+Preserve the resume's original color palette and visual style on desktop, on mobile, and in print. Get explicit user approval before changing colors, typography, spacing, or layout, including changes proposed as bug fixes or accessibility improvements.
+
 ## Testing guidelines
 
 Vitest discovers `test/unit/specs/**/*.spec.js` and mounts Vue 3 components with Vue Test Utils 2. Coverage includes application JS and Vue files except `main.js`, with LCOV and text reports under `test/unit/coverage/` and no threshold. Node checks live in `test/node/` and browser scenarios in `test/e2e/specs/`; these are excluded from Vitest discovery. Playwright starts the development server by default, or the matching preview for `E2E_MODE=preview` or `pages`. Check direct loading and refresh at the site root, badges, progress accessibility, print visibility, browser errors, and failed local resources. Generated reports are ignored. Before submitting, run lint and all tests, then build and browser-test each production base path sequentially. Run `validate:pages` after the Pages build.

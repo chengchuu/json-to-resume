@@ -17,7 +17,7 @@
               <span v-if="project.iconLink" class="project-logo">
                 <i class="icon" :style="{ backgroundImage: `url(${project.iconLink})` }"></i>
               </span>
-              <span class="project-title" v-html="project.name"></span>
+              <span v-html="project.name"></span>
               <span class="project-badges">
                 <span v-for="(tag, index) in project.tags"
                   :key="`project-badges-${index}`"

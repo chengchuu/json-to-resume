@@ -2,7 +2,7 @@
 $resume-color-primary: #45c8dc;
 $resume-font-color-primary: #38424f;
 $resume-header-color: #1b2026;
-$resume-sub-header-color: #62748b;
+$resume-sub-header-color: #868c94;
 $resume-border-color-primary: #e5e5e5;
 $resume-body-bgc: #f2f2f2;
 $resume-black: #111111;
@@ -181,10 +181,6 @@ $colours: map-merge(
 
   .d3 {
     background-color: #e1784b;
-  }
-
-  .badge:is(.orange, .red, .cyan, .e-commerce, .vue, .react, .error-monitor, .game, .green, .yellow) {
-    color: #000;
   }
 
   // Patent
@@ -559,7 +555,7 @@ $colours: map-merge(
       border-radius: 0.7em;
 
       .progress-bar {
-        background: #148393;
+        background: $bgc-color-primary;
       }
     }
   }
@@ -601,12 +597,8 @@ $colours: map-merge(
     display: none;
   }
 
-  @media print {
-    .hide-in-print {
-      display: none;
-    }
-
-    .resume-item:has(> .resume-experience):not(:has(> .resume-experience:not(.hide-in-print))) {
+  .hide-in-print {
+    @media print {
       display: none;
     }
   }
@@ -619,23 +611,5 @@ $colours: map-merge(
 @media screen and (max-width: 767px) {
   .m-resume {
     padding: 20px 16px;
-    overflow-wrap: anywhere;
-
-    .resume-experience-content .company,
-    .resume-item-content.resume-item-between {
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .project-name,
-    .project-badges,
-    .products-badges {
-      flex-wrap: wrap;
-      row-gap: 4px;
-    }
-
-    .project-name > .project-title {
-      flex: 1 1 calc(100% - 32px);
-    }
   }
 }

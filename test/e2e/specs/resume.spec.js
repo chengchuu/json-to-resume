@@ -1,10 +1,15 @@
 const { expect, test } = require("@playwright/test");
 
-test("fits a narrow phone screen without horizontal scrolling", async ({ page }) => {
+test("keeps the original resume layout on narrow screens", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("./");
   await expect(page.locator(".product-badge").first()).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(page.locator(".resume-item-between")).toHaveCSS("flex-direction", "row");
+  await expect(page.locator(".company").first()).toHaveCSS("flex-direction", "row");
+  for (const selector of [".project-name", ".project-badges", ".products-badges"]) {
+    await expect(page.locator(selector).first()).toHaveCSS("flex-wrap", "nowrap");
+  }
+  await expect(page.locator(".content-description").first()).toHaveCSS("overflow-wrap", "normal");
 });
 
 test("renders the sole resume page without browser errors", async ({ page, baseURL }) => {
@@ -46,7 +51,8 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   await expect(entries.first()).toBeHidden();
   await expect(entries.last()).toBeVisible();
   await entries.evaluateAll(items => items.forEach(item => item.classList.add("hide-in-print")));
-  await expect(work).toBeHidden();
+  await expect(entries.last()).toBeHidden();
+  await expect(work.getByRole("heading", { name: "工作经历" })).toBeVisible();
   await page.emulateMedia({ media: "screen" });
   await expect(entries.first()).toBeVisible();
   if (process.env.E2E_MODE) {
