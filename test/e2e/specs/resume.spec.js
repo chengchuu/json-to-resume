@@ -1,5 +1,12 @@
 const { expect, test } = require("@playwright/test");
 
+test("fits a narrow phone screen without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await expect(page.locator(".product-badge").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("renders the sole resume page without browser errors", async ({ page, baseURL }) => {
   const pageErrors = [];
   const failedResources = [];
@@ -22,7 +29,8 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   await expect(page.locator(".resume-footer")).toContainText("Made with 💖 by Cheng（End）");
   const progress = page.getByRole("progressbar", { name: "喂猫", exact: true });
   await expect(progress).toHaveAttribute("aria-valuenow", "95");
-  await expect(progress).toHaveCSS("width", /px$/);
+  const fraction = await progress.evaluate(bar => bar.offsetWidth / bar.parentElement.offsetWidth);
+  expect(fraction).toBeCloseTo(0.95, 2);
   await expect(page.locator(".product-badge").first()).toHaveAttribute("href", "https://example.com/");
   await expect(page.locator(".product-badge").first()).toHaveAttribute("target", "_blank");
   await expect(page.locator(".resume-item.hide")).toBeHidden();
@@ -31,11 +39,16 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   await expect(page).toHaveURL(baseURL);
   await expect(page.locator(".resume-title h1")).toHaveText("初级喂猫师");
   await expect(page).toHaveTitle("猫宁-初级喂猫师-2年");
-  await page.locator(".resume-experience").first().evaluate(element => element.classList.add("hide-in-print"));
+  const work = page.locator(".resume-item").filter({ hasText: "工作经历" });
+  const entries = work.locator(".resume-experience");
+  await entries.first().evaluate(element => element.classList.add("hide-in-print"));
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".resume-experience").first()).toBeHidden();
+  await expect(entries.first()).toBeHidden();
+  await expect(entries.last()).toBeVisible();
+  await entries.evaluateAll(items => items.forEach(item => item.classList.add("hide-in-print")));
+  await expect(work).toBeHidden();
   await page.emulateMedia({ media: "screen" });
-  await expect(page.locator(".resume-experience").first()).toBeVisible();
+  await expect(entries.first()).toBeVisible();
   if (process.env.E2E_MODE) {
     for (const file of ["robots.txt", "sitemap.xml"]) {
       const response = await page.request.get(new URL(file, baseURL).href);

@@ -15,9 +15,9 @@ test/e2e/reports
 playwright-report/
 test-results/
 selenium-debug.log
-
-# Editor directories and files
 .idea
+*.cheng.js
+/src/conf/resume.js
 *.suo
 *.ntvs*
 *.njsproj

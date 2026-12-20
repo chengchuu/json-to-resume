@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import Layout from "@/components/m-layout.vue";
 import Resume from "@/components/m-resume.vue";
-import resume from "@/conf/resume.js";
+import resume from "@/conf/resume.example.js";
 
 describe("m-layout.vue", () => {
   afterEach(() => {

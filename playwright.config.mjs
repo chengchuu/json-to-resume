@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const mode = process.env.E2E_MODE || "dev";
-const baseURL = "http://127.0.0.1:8081" + (mode === "pages" ? "/json-to-resume/" : "/");
+const port = mode === "dev" ? process.env.PORT || 8081 : 8081;
+const baseURL = `http://127.0.0.1:${port}/` + (mode === "pages" ? "json-to-resume/" : "");
 const commands = {
   dev: "npm run dev -- --no-open",
   preview: "npm run preview",

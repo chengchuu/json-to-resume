@@ -14,10 +14,10 @@
               <span v-if="project.iconName" :class="`company-logo-${project.iconName}`">
                 <i class="icon-company"></i>
               </span>
-              <div v-if="project.iconLink" :class="`project-logo`">
+              <span v-if="project.iconLink" class="project-logo">
                 <i class="icon" :style="{ backgroundImage: `url(${project.iconLink})` }"></i>
-              </div>
-              <span v-html="project.name"></span>
+              </span>
+              <span class="project-title" v-html="project.name"></span>
               <span class="project-badges">
                 <span v-for="(tag, index) in project.tags"
                   :key="`project-badges-${index}`"
@@ -41,9 +41,7 @@
             <span>{{ project.position }}</span>
           </div>
         </div>
-        <div class="content-description">
-          <span v-html="project.description"></span>
-        </div>
+        <div class="content-description" v-html="project.description"></div>
         <div class="project-detail" v-for="(detail, index) in project.details" :key="`project-detail-${index}`">
           <div class="detail-name">{{ detail.name }}{{ colon }}</div>
           <div class="detail-content" v-html="detail.value"></div>

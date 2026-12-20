@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import Resume from "@/components/m-resume.vue";
 import Experience from "@/components/m-resume-experience.vue";
-import resume from "@/conf/resume.js";
+import resume from "@/conf/resume.example.js";
 
 describe("resume rendering", () => {
   it("preserves the title, trusted HTML, hidden sections, and skill values", () => {
@@ -10,6 +10,7 @@ describe("resume rendering", () => {
     expect(document.title).toBe(resume.pageAndFileName);
     expect(wrapper.find(".resume-title h1").text()).toBe(resume.title);
     expect(wrapper.find(".resume-small").text()).toContain("2017");
+    expect(wrapper.find(".content-description > ul").exists()).toBe(true);
     expect(wrapper.findAll(".resume-item.hide")).toHaveLength(1);
     wrapper.findAll('[role="progressbar"]').forEach((bar, index) => {
       const skill = resume.skills[index];
@@ -48,8 +49,7 @@ describe("resume rendering", () => {
     expect(badges[0].attributes("target")).toBe("_blank");
     expect(badges[0].attributes("rel")).toBe("noopener");
     expect(badges[0].element.style.backgroundColor).toBe("rgb(18, 52, 86)");
-    expect(badges[1].element.tagName).toBe("SPAN");
-    expect(badges[1].attributes("href")).toBeUndefined();
+    expect(badges).toHaveLength(3);
     for (const badge of badges.slice(1)) {
       expect(badge.element.tagName).toBe("SPAN");
       expect(badge.attributes("href")).toBeUndefined();

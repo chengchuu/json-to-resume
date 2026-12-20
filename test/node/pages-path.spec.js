@@ -18,6 +18,12 @@ test("rejects relative base path segments after URL decoding", () => {
   assert.throws(() => normalizeBasePath("/project/%2E./"), /relative path segments/);
 });
 
+test("rejects base paths that change how asset URLs resolve", () => {
+  for (const value of ["a\\..\\b", "a?query", "a#fragment", "a%2Fb", "a%5Cb"]) {
+    assert.throws(() => normalizeBasePath(value), /BASE_PATH/);
+  }
+});
+
 test("rejects malformed URL encoding in base paths", () => {
   assert.throws(() => normalizeBasePath("/project/%2/"), /valid URL encoding/);
 });

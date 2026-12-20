@@ -12,6 +12,10 @@ function normalizeBasePath (value) {
       throw new Error("BASE_PATH must use valid URL encoding.");
     }
 
+    if (/[?#]/.test(segment) || /[/\\]/.test(decodedSegment)) {
+      throw new Error("BASE_PATH must contain only slash-separated path segments.");
+    }
+
     return decodedSegment === "." || decodedSegment === "..";
   })) {
     throw new Error("BASE_PATH must not contain relative path segments.");

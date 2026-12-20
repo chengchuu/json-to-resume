@@ -79,7 +79,7 @@
 </template>
 
 <script>
-import resume from "../conf/resume";
+import resume from "@resume";
 import MResumeExperience from "./m-resume-experience.vue";
 
 export default {
