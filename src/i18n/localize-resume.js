@@ -1,4 +1,4 @@
-import { resolveLocale } from "./index.js";
+import { localeNames, resolveLocale } from "./index.js";
 import zhCN from "@resume-zh-CN";
 import enUS from "@resume-en-US";
 
@@ -8,11 +8,32 @@ const textFields = new Set([
   "department", "position", "description", "descriptionHtml", "linkContent",
 ]);
 
+function hasTranslation (source, translation) {
+  if (!translation || source.enabled === false) return false;
+  return Object.entries(source).some(([key, value]) => {
+    if (!Object.hasOwn(translation, key)) return false;
+    const translated = translation[key];
+    if (textFields.has(key)) return typeof translated === "string" && translated.trim() !== "";
+    if (value?.enabled === false) return false;
+    const items = key === "personInfo" ? [...value.left, ...value.right] : value?.items ?? value;
+    return Array.isArray(items) && items.some(item => hasTranslation(item, translated?.[item.id]));
+  });
+}
+
+export function availableLocales (source, dictionaries = translations) {
+  const original = resolveLocale(source.defaultLocale);
+  return Object.keys(localeNames).filter(locale =>
+    locale === original || hasTranslation(source, dictionaries[locale]),
+  );
+}
+
 function translateFields (source, translation, path) {
   const result = { ...source };
   for (const [key, value] of Object.entries(source)) {
     const translated = Object.hasOwn(translation, key) ? translation[key] : undefined;
-    if (Array.isArray(value)) {
+    if (Array.isArray(value?.items)) {
+      result[key] = { ...value, items: translateItems(value.items, translated, key) };
+    } else if (Array.isArray(value)) {
       result[key] = translateItems(value, translated, path + key);
     } else if (textFields.has(key) && typeof translated === "string") {
       result[key] = translated;
@@ -21,7 +42,8 @@ function translateFields (source, translation, path) {
   return result;
 }
 
-function translateItems (items, translations = {}, path) {
+function translateItems (items, translations, path) {
+  translations ??= {};
   const ids = new Set();
   const result = items.map(item => {
     const { id } = item;
@@ -29,7 +51,7 @@ function translateItems (items, translations = {}, path) {
     if (ids.has(id)) throw new Error(`Duplicate ID in ${path}: ${id}`);
     ids.add(id);
     const fields = Object.hasOwn(translations, id) ? translations[id] : {};
-    return translateFields(item, fields, `${path}.${id}.`);
+    return translateFields(item, fields ?? {}, `${path}.${id}.`);
   });
   if (import.meta.env.DEV) {
     for (const id of Object.keys(translations)) {
@@ -51,6 +73,6 @@ export function localizeResume (source, locale = source.locale, dictionaries = t
   // Both columns share one ID namespace so fields can move between them.
   const { left, right } = source.personInfo;
   const info = translateItems([...left, ...right], translation?.personInfo, "personInfo");
-  result.personInfo = { left: info.slice(0, left.length), right: info.slice(left.length) };
+  result.personInfo = { ...source.personInfo, left: info.slice(0, left.length), right: info.slice(left.length) };
   return result;
 }

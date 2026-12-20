@@ -53,9 +53,36 @@ RESUME_PROFILE=cheng
 | skills           | 技能               | 喂猫、遛狗、拍照、旅游、铲猫砂    |
 | others           | 其他               | ⾃我总结、个人优势、职业资格       |
 
+### 显示或隐藏模块和条目
+
+工作经历、项目经验、个人项目、技能和其他信息统一用 `items` 存放条目。基本信息保留 `left`、`right` 两栏。模块和条目的 `enabled` 默认为 `true`。
+
+```js
+projects: {
+  enabled: true,
+  items: [
+    { id: "spring-cat-care", name: "春节上门喂猫" },
+    { id: "holiday-dog-walking", name: "国庆节遛狗", enabled: false },
+  ],
+},
+```
+
+上例只显示第一个项目。将 `projects.enabled` 改为 `false` 即可隐藏整个模块，原文和译文都可以保留。
+
+- `items: []` 或所有条目均已禁用时，整个模块连同标题、分隔线和间距一起隐藏。基本信息在两栏都没有可见条目时隐藏。
+- 个人信息字段、标签（`tags`）、产品（`products`）、明细（`details`）和要点（`highlights`）也可以逐条设置 `enabled: false`。嵌套列表仍直接使用数组。
+- `enabled: false` 同时影响网页和打印。如需仅在打印时隐藏某条经历，请使用 `hideInPrint: true`。
+- 隐藏的内容仍可能包含在构建文件中。发布前请从简历和译文中移除不希望公开的信息。
+
 ### 翻译简历
 
 支持简体中文（`zh-CN`）和美式英语（`en-US`）。`defaultLocale` 指定原文语言，`locale` 指定显示语言，默认均为 `zh-CN`。两者相同时直接显示原文。如果原文是英语，中文译文应保存为 `src/i18n/zh-CN.<后缀>.js`。
+
+简历右上角按固定顺序显示「中文 | English」。当前语言加粗且不可点击。点击带下划线的语言即可切换，也可以用 Tab 键选中后按回车键切换。
+
+只有一种可用语言时，整个切换区都会隐藏。其他语言至少要有一处非空译文与已启用的内容匹配，才会显示在切换区。
+
+切换后，正文、章节标题、日期格式和浏览器标题会一起更新。打印或导出 PDF 时保留当前语言，整个语言切换区自动隐藏。切换不会修改网址或保存偏好，刷新后优先使用 `locale` 指定的语言。如果该语言没有可用译文，章节标题和正文都会使用 `defaultLocale` 指定的原文语言。
 
 例如，在 `src/conf/resume.cheng.js` 中保留中文原文，将显示语言改为英语。以下为配置片段。
 
@@ -63,18 +90,21 @@ RESUME_PROFILE=cheng
 locale: "en-US",
 defaultLocale: "zh-CN",
 title: "初级喂猫师",
-companies: [
-  {
-    id: "rabbit-tech",
-    name: "上海兔飞猛进网络科技有限公司",
-    startDate: "2022-06",
-    endDate: null,
-    highlights: [{ id: "health", text: "监测猫咪健康状况。" }],
-  },
-],
+companies: {
+  enabled: true,
+  items: [
+    {
+      id: "rabbit-tech",
+      name: "上海兔飞猛进网络科技有限公司",
+      startDate: "2022-06",
+      endDate: null,
+      highlights: [{ id: "health", text: "监测猫咪健康状况。" }],
+    },
+  ],
+},
 ```
 
-在 `src/i18n/en-US.cheng.js` 中只填写需要翻译的文字。
+在 `src/i18n/en-US.cheng.js` 中只填写需要翻译的文字。译文直接按条目 ID 匹配，无需添加 `items` 或 `enabled`。
 
 ```js
 export default {
@@ -100,6 +130,7 @@ export default {
 
 ```js
 personInfo: {
+  enabled: true,
   left: [
     { id: "name", labelKey: "name", value: "猫宁" },
     { id: "website", label: "个人主页", value: "example.com" },
@@ -111,8 +142,6 @@ personInfo: {
 ```
 
 个人信息、工作经历和项目的日期统一使用 `YYYY-MM`。例如，`startDate: "2022-06", endDate: null` 表示从 2022 年 6 月至今。只写 `startDate` 时仅显示该年月，无需显示日期时省略两个字段。
-
-将 `companies`、`projects`、`individualProjects`、`skills` 或 `others` 设为 `[]` 即可隐藏对应章节。
 
 ### 打印分页
 

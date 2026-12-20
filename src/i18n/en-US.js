@@ -15,10 +15,6 @@ export default {
     present: "Present",
     note: " ({range})",
   },
-  footer: {
-    credit: "Made with 💖 by",
-    end: " (End)",
-  },
   sections: {
     basicInfo: "Basic Information",
     workExperience: "Work Experience",

@@ -1,11 +1,18 @@
 <template>
   <div class="m-resume-box">
     <div class="m-resume">
-      <div class="resume-title">
+      <div class="resume-title" :class="{ 'has-language-switch': languages.length > 1 }">
         <h1>{{ resume.title }}</h1>
+        <div v-if="languages.length > 1" ref="switcher" class="language-switch">
+          <template v-for="({ code, name }, index) in languages" :key="code">
+            <span v-if="index" class="language-separator" aria-hidden="true">|</span>
+            <span v-if="code === $i18n.locale" :lang="code" aria-current="true">{{ name }}</span>
+            <button v-else type="button" :lang="code" @click="switchLanguage(code, $event)">{{ name }}</button>
+          </template>
+        </div>
       </div>
       <!-- 基本信息 -->
-      <div class="resume-item">
+      <div v-if="resume.personInfo" class="resume-item">
         <h3>{{ $t("sections.basicInfo") }}</h3>
         <div class="resume-item-content resume-item-between">
           <ul v-for="side in ['left', 'right']" :key="side">
@@ -23,7 +30,7 @@
       <!-- 个人项目 -->
       <m-resume-experience :projects="resume.individualProjects" :title="$t('sections.personalProjects')"></m-resume-experience>
       <!-- 技能 -->
-      <div class="resume-item" :class="{ 'hide': resume.skills.length === 0 }">
+      <div v-if="resume.skills.length" class="resume-item">
         <h3>{{ $t("sections.skills") }}</h3>
         <div class="skill-show">
           <div class="skill-item" v-for="(skill, index) in resume.skills" :key="`skill-item-${index}`">
@@ -40,7 +47,7 @@
         </div>
       </div>
       <!-- 其他 -->
-      <div class="resume-item" :class="{ 'hide': resume.others.length === 0 }">
+      <div v-if="resume.others.length" class="resume-item">
         <h3>{{ $t("sections.others") }}</h3>
         <div class="patent">
           <div class="patent-item" v-for="( patent, index ) in resume.others" :key="`patent-item-${index}`">
@@ -57,22 +64,15 @@
           </div>
         </div>
       </div>
-      <!-- 底部 -->
-      <div class="resume-footer">
-        <div class="footer-line"></div>
-        <div class="footer-content">
-          <span>{{ $t("footer.credit") }} <a class="author" href="https://github.com/chengchuu" target="_blank" rel="noopener">Cheng</a>{{ $t("footer.end") }}</span>
-        </div>
-        <div class="footer-line"></div>
-      </div>
     </div>
   </div>
 </template>
 
 <script>
-import { formatMonth } from "../i18n/index.js";
+import { formatMonth, localeNames } from "../i18n/index.js";
 import source from "@resume";
-import { localizeResume } from "../i18n/localize-resume.js";
+import { availableLocales } from "../i18n/localize-resume.js";
+import { resolveResume } from "../utils/resolve-resume.js";
 import MResumeExperience from "./m-resume-experience.vue";
 
 export default {
@@ -80,20 +80,48 @@ export default {
   components: {
     MResumeExperience,
   },
-  data () {
-    return {
-      resume: localizeResume(source, this.$i18n.locale),
-    };
+  props: {
+    profile: { type: Object, default: () => source },
+  },
+  computed: {
+    languages () {
+      return availableLocales(this.profile).map(code => ({ code, name: localeNames[code] }));
+    },
+    resume () {
+      return resolveResume(this.profile, this.$i18n.locale);
+    },
   },
   methods: {
+    async switchLanguage (code, event) {
+      this.$i18n.locale = code;
+      // The activated button becomes a noninteractive label.
+      if (event.detail === 0) {
+        await this.$nextTick();
+        this.$refs.switcher?.querySelector("button")?.focus();
+      }
+    },
     dateNote ({ startDate, endDate }) {
       const range = [startDate, endDate].map(date => formatMonth(date, this.$t)).filter(Boolean).join(" - ");
       return this.$t("dates.note", { range });
     },
   },
-  created () {
-    document.documentElement.lang = this.$i18n.locale;
-    document.title = this.resume.pageAndFileName;
+  watch: {
+    languages: {
+      immediate: true,
+      handler (languages) {
+        if (languages.length === 1 && this.$i18n.locale !== languages[0].code) {
+          if (import.meta.env.DEV) console.warn(`No usable ${this.$i18n.locale} translation. Using original language.`);
+          this.$i18n.locale = languages[0].code;
+        }
+      },
+    },
+    resume: {
+      immediate: true,
+      handler (resume) {
+        document.documentElement.lang = this.$i18n.locale;
+        document.title = resume.pageAndFileName;
+      },
+    },
   },
 };
 </script>

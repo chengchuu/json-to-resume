@@ -289,12 +289,61 @@ $colours: map-merge(
     @extend %module-border-bottom;
   }
 
+  @media screen {
+    .has-language-switch {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1em;
+
+      h1 {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .language-switch {
+      flex: none;
+      display: flex;
+      align-items: baseline;
+      gap: $column-padding;
+
+      [aria-current] {
+        font-weight: 600;
+      }
+
+      .language-separator {
+        color: $border-color-primary;
+      }
+
+      button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: $font-color-lighten;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+          color: $bgc-color-primary;
+        }
+      }
+    }
+  }
+
   .resume-info-name {
     color: $font-color-lighten;
   }
 
   .resume-experience-content {
     flex: 1 1 auto;
+
+    // Keep the existing spacing when there is no product row.
+    > .content-description:last-child {
+      margin-bottom: $column-padding;
+    }
 
     .company-name,
     .project-name,
@@ -429,6 +478,7 @@ $colours: map-merge(
   }
 
   .resume-item {
+    @extend %module-border-bottom;
     padding: 24px 0;
 
     >h3 {
@@ -445,10 +495,6 @@ $colours: map-merge(
         background: $bgc-color-primary;
         margin-right: 12px;
       }
-    }
-
-    &:nth-last-child(n + 3) {
-      @extend %module-border-bottom;
     }
 
     .resume-experience {
@@ -472,10 +518,7 @@ $colours: map-merge(
 
   .project-detail {
     display: flex;
-
-    &:nth-last-child(n + 2) {
-      margin-bottom: $column-padding;
-    }
+    margin-bottom: $column-padding;
 
     .detail-name {
       color: $font-color-lighten;
@@ -570,34 +613,8 @@ $colours: map-merge(
     }
   }
 
-  .resume-footer {
-    display: flex;
-    align-items: center;
-    color: $font-color-lighten;
-    margin-top: 5px;
-
-    .author {
-      color: inherit;
-      text-decoration: none;
-      border: none;
-    }
-  }
-
-  .footer-content {
-    padding: 0 1em;
-  }
-
-  .footer-line {
-    flex: 1 0 auto;
-    height: 1px;
-    background-color: $border-color-primary;
-  }
-
-  .hide {
-    display: none;
-  }
-
   @media print {
+    .language-switch,
     .hide-in-print {
       display: none;
     }

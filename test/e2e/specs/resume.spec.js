@@ -12,6 +12,47 @@ test("keeps the original resume layout on narrow screens", async ({ page }) => {
   await expect(page.locator(".content-description").first()).toHaveCSS("overflow-wrap", "normal");
 });
 
+test("switches the displayed language without changing the URL or print layout", async ({ page, baseURL }) => {
+  await page.goto("./");
+  const switcher = page.locator(".language-switch");
+  const button = switcher.getByRole("button");
+  const current = switcher.locator("span[aria-current=true]");
+  await expect(switcher.locator(":scope > *")).toHaveText(["中文", "|", "English"]);
+  await expect(current).toHaveText("中文");
+  await expect(current).toHaveCSS("font-weight", "600");
+  await expect(button).toHaveCSS("text-decoration-line", "underline");
+  const title = page.locator("h1");
+  const original = await title.boundingBox();
+  await expect(button).toHaveText("English");
+  await expect(button).toHaveAttribute("lang", "en-US");
+  await button.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+  await expect(page).toHaveTitle("Mao Ning - Junior Cat Sitter");
+  await expect(title).toHaveText("Junior Cat Sitter");
+  await expect(page.locator(".resume-info-name").first()).toHaveText("Name:");
+  await expect(page.locator(".company").first()).toContainText("Shanghai Rabbit Tech");
+  await expect(page.locator(".company").first()).toContainText("6/2022");
+  await expect(switcher.locator(":scope > *")).toHaveText(["中文", "|", "English"]);
+  await expect(current).toHaveText("English");
+  await expect(button).toHaveText("中文");
+  await expect(button).toHaveCSS("text-decoration-line", "underline");
+  await expect(page).toHaveURL(baseURL);
+
+  await page.emulateMedia({ media: "print" });
+  await expect(switcher).toHaveCSS("display", "none");
+  await expect(title).toHaveText("Junior Cat Sitter");
+  await page.emulateMedia({ media: "screen" });
+  await button.press("Enter");
+  await expect(button).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(page).toHaveTitle("猫宁-初级喂猫师");
+  await expect(title).toHaveText("初级喂猫师");
+  expect(await title.boundingBox()).toEqual(original);
+  await button.click();
+  await page.reload();
+  await expect(title).toHaveText("初级喂猫师");
+});
+
 test("renders the sole resume page without browser errors", async ({ page, baseURL }) => {
   const pageErrors = [];
   const failedResources = [];
@@ -31,15 +72,18 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   await expect(page.locator(".resume-title h1")).toHaveText("初级喂猫师");
   await expect(page.locator(".project-badge").first()).toBeVisible();
   await expect(page.locator(".skill-progress .progress-bar").first()).toBeVisible();
-  await expect(page.locator(".resume-footer")).toContainText("💖 制作人： Cheng（完）");
+  const lastSection = page.locator(".m-resume > .resume-item:visible").last();
+  await expect(lastSection).toHaveCSS("border-bottom-width", "1px");
+  await expect(page.locator(".resume-footer")).toHaveCount(0);
   const progress = page.getByRole("progressbar", { name: "喂猫", exact: true });
   await expect(progress).toHaveAttribute("aria-valuenow", "95");
   const fraction = await progress.evaluate(bar => bar.offsetWidth / bar.parentElement.offsetWidth);
   expect(fraction).toBeCloseTo(0.95, 2);
   await expect(page.locator(".product-badge").first()).toHaveAttribute("href", "https://example.com/");
   await expect(page.locator(".product-badge").first()).toHaveAttribute("target", "_blank");
-  await expect(page.locator(".resume-item.hide")).toHaveCount(0);
+  await expect(page.locator(".resume-item")).toHaveCount(6);
   await expect(page.locator(".project-detail")).toHaveCount(2);
+  await expect(page.locator(".products-badges:empty")).toHaveCount(0);
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -51,6 +95,7 @@ test("renders the sole resume page without browser errors", async ({ page, baseU
   const entries = work.locator(".resume-experience");
   await entries.first().evaluate(element => element.classList.add("hide-in-print"));
   await page.emulateMedia({ media: "print" });
+  await expect(lastSection).toHaveCSS("border-bottom-width", "1px");
   const highlights = page.locator(".content-description > .resume-list-circle > li");
   await expect(highlights).toHaveCount(4);
   await expect(highlights.first()).toHaveCSS("break-inside", "avoid");

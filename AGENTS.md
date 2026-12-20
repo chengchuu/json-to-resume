@@ -39,13 +39,21 @@ Follow `.editorconfig`: use UTF-8, LF line endings, two-space indentation, a fin
 
 Use Vue I18n in Composition mode with the global `$t` helper in templates. Keep section headings, standard field labels, date formats, and punctuation in the locale dictionaries under `src/i18n/`. Use `labelKey` for standard personal information fields and `label` for custom text.
 
-Use `YYYY-MM` for `startDate` and `endDate`. An explicit `endDate: null` means the entry is ongoing. Omit both fields for undated entries. Use empty arrays to hide optional sections. Keep the example and README aligned with the current schema without maintaining legacy aliases.
+Use `YYYY-MM` for `startDate` and `endDate`. An explicit `endDate: null` means the entry is ongoing. Omit both fields for undated entries. Keep the example and README aligned with the current schema without maintaining legacy aliases.
 
 Support `zh-CN` and `en-US` in both the template and the example resume. Resolve BCP 47 tags in `src/i18n/index.js` and set the document language to the selected dictionary. Default to `zh-CN`.
+
+Show the language selector at the top right only when at least two languages are available. Count the original and translations with nonblank text matching enabled fields. Keep the order defined by `localeNames` (中文 | English). Render the current language as bold, noninteractive text with `aria-current="true"`, other languages as underlined native buttons, and separators with `aria-hidden="true"`. Hide the entire selector without reserving space in print and PDF output. Switching updates Vue I18n, the rendered resume, document title and HTML language in place. Keep the current selection for printing. Do not persist the choice or change the URL. On reload, use `locale` if available. Otherwise use `defaultLocale` for both the template and the content.
 
 Write original strings in the profile using `defaultLocale` and select the display language with `locale`. Apply sparse translations by stable string ID in `src/i18n/localize-resume.js`. IDs must be unique within each list. Both personal information columns share one ID namespace. Each highlight has an `id` and `text`. Preserve source order, dates, URLs, styling, levels and print flags. Missing translations retain original text. Explicit empty strings stay empty. Warn in development for missing translation files and unknown IDs.
 
 Render ordinary text and `highlights` with Vue interpolation. Only explicit `descriptionHtml` and `valueHtml` fields may contain trusted HTML. Preserve list markup and print pagination. When adding text fields, update the resolver, bilingual example, README, and regression tests.
+
+## Section visibility
+
+Use `{ enabled, items }` for `companies`, `projects`, `individualProjects`, `skills`, and `others`. Keep `personInfo` as `{ enabled, left, right }`. Nested tags, products, details and highlights remain arrays. Only explicit `enabled: false` disables a section or item. Keep switches in the profile. Translation maps remain keyed directly by ID.
+
+Validate IDs and localize before filtering in `src/utils/resolve-resume.js`. Keep disabled entries available for translation and leave the source unchanged. Use `v-if` to omit disabled or empty sections, including sections with no enabled entries. Keep both personal information columns if either has visible fields. Visibility does not remove private data from bundles. Preserve the separate `hideInPrint` and `allowPrintBreak` rules for visible entries.
 
 ## Visual design
 

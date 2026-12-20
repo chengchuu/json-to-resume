@@ -1,5 +1,5 @@
 <template>
-  <div class="resume-item" :class="{ 'hide': projects.length === 0 }">
+  <div v-if="projects.length" class="resume-item">
     <h3>{{ title }}</h3>
     <div v-for="(project, index) in projects" :key="`resume-experience-${index}`"
       class="resume-experience"
@@ -21,7 +21,7 @@
                 <i class="icon" :style="{ backgroundImage: `url(${project.iconLink})` }"></i>
               </span>
               <span>{{ project.name }}</span>
-              <span class="project-badges">
+              <span v-if="project.tags?.length" class="project-badges">
                 <span v-for="(tag, index) in project.tags"
                   :key="`project-badges-${index}`"
                   class="badge badge-secondary badge-pill project-badge"
@@ -56,7 +56,7 @@
           <div v-if="detail.valueHtml != null" class="detail-content" v-html="detail.valueHtml"></div>
           <div v-else class="detail-content">{{ detail.value }}</div>
         </div>
-        <div class="products-badges">
+        <div v-if="project.products?.length" class="products-badges">
           <component v-for="(product, index) in project.products"
             :key="`product-badge-${index}`"
             :is="product.link ? 'a' : 'span'"

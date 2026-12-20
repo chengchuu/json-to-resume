@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import Resume from "@/components/m-resume.vue";
 import Experience from "@/components/m-resume-experience.vue";
@@ -34,19 +34,24 @@ describe("resume localization", () => {
     expect(wrapper.findAll("h3").map(node => node.text())).toEqual(headings);
     expect(wrapper.get(".resume-info-name").element.textContent).toBe((locale === "en-US" ? "Name" : "姓名") + colon);
     const content = locale === "en-US" ? english : resume;
-    const company = locale === "en-US" ? english.companies["rabbit-tech"] : resume.companies[0];
+    const company = locale === "en-US" ? english.companies["rabbit-tech"] : resume.companies.items[0];
+    const switcher = wrapper.get(".language-switch");
+    expect(switcher.findAll("[lang]").map(item => item.text())).toEqual(["中文", "English"]);
+    expect(switcher.get("span[aria-current=true]").attributes("lang")).toBe(locale);
+    expect(switcher.get("button").attributes("lang")).not.toBe(locale);
+    expect(switcher.get("[aria-hidden=true]").text()).toBe("|");
     expect(wrapper.get("h1").text()).toBe(content.title);
     expect(document.title).toBe(content.pageAndFileName);
     expect(wrapper.get(".content-description").text()).toBe(company.description);
     expect(wrapper.get(".product-name").text()).toBe(locale === "en-US" ? "Black Cat Detective" : "黑猫警长");
     expect(wrapper.get(".progress-bar").attributes("aria-label")).toBe(locale === "en-US" ? "Feeding" : "喂猫");
     expect(wrapper.findAll(".resume-list-circle li").map(item => item.text()))
-      .toEqual(resume.projects[2].highlights.map(item =>
+      .toEqual(resume.projects.items[2].highlights.map(item =>
         locale === "en-US" ? english.projects.xinjiang.highlights[item.id].text : item.text,
       ));
     expect(wrapper.get(".detail-name").text()).toBe(locale === "en-US" ? "Care checklist:" : "照护清单：");
-    expect(wrapper.get(".resume-footer").text()).toContain(locale === "en-US" ? "Made with 💖 by Cheng (End)" : "💖 制作人： Cheng（完）");
-    if (locale === "en-US") expect(wrapper.text()).not.toMatch(/\p{Script=Han}/u);
+    expect(wrapper.find(".resume-footer").exists()).toBe(false);
+    if (locale === "en-US") expect(wrapper.findAll(".resume-item").map(item => item.text()).join("")).not.toMatch(/\p{Script=Han}/u);
     wrapper.unmount();
   });
 
@@ -61,18 +66,108 @@ describe("resume localization", () => {
     wrapper.unmount();
   });
 
+  it("omits the button and its layout when only the original is available", () => {
+    const wrapper = mount(Resume, {
+      props: { profile: { ...resume, defaultLocale: "en-US", locale: "en-US" } },
+      global: { plugins: [createResumeI18n("en-US")] },
+    });
+    expect(wrapper.find(".language-switch").exists()).toBe(false);
+    expect(wrapper.get(".resume-title").classes()).not.toContain("has-language-switch");
+    wrapper.unmount();
+  });
+
+  it("uses the original language throughout when the requested language is unavailable", ({ onTestFinished }) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    onTestFinished(() => warn.mockRestore());
+    const profile = { ...resume, title: "Original", defaultLocale: "en-US", locale: "zh-CN" };
+    const wrapper = mount(Resume, {
+      props: { profile },
+      global: { plugins: [createResumeI18n(profile.locale)] },
+    });
+    expect(wrapper.find(".language-switch").exists()).toBe(false);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("No usable zh-CN translation"));
+    expect(document.documentElement.lang).toBe("en-US");
+    expect(wrapper.get("h3").text()).toBe("Basic Information");
+    expect(wrapper.get("h1").text()).toBe("Original");
+    wrapper.unmount();
+  });
+
   it("keeps custom labels and a single date without an implied end date", () => {
     const wrapper = mount(Resume, {
       global: { plugins: [createResumeI18n("en-US")] },
-      data: () => ({
-        resume: {
+      props: {
+        profile: {
           ...resume,
-          personInfo: { left: [{ label: "Award", value: "Gold", startDate: "2024-01" }], right: [] },
+          personInfo: { left: [{ id: "award", label: "Award", value: "Gold", startDate: "2024-01" }], right: [] },
         },
-      }),
+      },
     });
     expect(wrapper.get(".resume-info-name").element.textContent).toBe("Award: ");
     expect(wrapper.get(".resume-small").text()).toBe("(1/2024)");
+    wrapper.unmount();
+  });
+});
+
+describe("section visibility", () => {
+  function render (profile, locale = "zh-CN") {
+    return mount(Resume, {
+      props: { profile },
+      global: { plugins: [createResumeI18n(locale)] },
+    });
+  }
+
+  it.each(["disabled", "empty", "all items disabled"])("omits entire sections when %s", state => {
+    const profile = structuredClone(resume);
+    for (const key of ["personInfo", "companies", "projects", "individualProjects", "skills", "others"]) {
+      const section = profile[key];
+      if (state === "disabled") section.enabled = false;
+      for (const list of key === "personInfo" ? [section.left, section.right] : [section.items]) {
+        if (state === "empty") list.length = 0;
+        if (state === "all items disabled") list.forEach(item => { item.enabled = false; });
+      }
+    }
+    const wrapper = render(profile);
+    expect(wrapper.find(".resume-item").exists()).toBe(false);
+    expect(wrapper.get("h1").text()).toBe(resume.title);
+    wrapper.unmount();
+  });
+
+  it("keeps enabled items in order and preserves the remaining personal information column", () => {
+    const profile = structuredClone(resume);
+    delete profile.skills.enabled;
+    profile.skills.items[0].enabled = false;
+    profile.skills.items[1].enabled = true;
+    profile.personInfo.left.forEach(item => { item.enabled = false; });
+    profile.companies.items[0].enabled = false;
+    profile.companies.items[1].hideInPrint = true;
+    profile.companies.items[1].allowPrintBreak = true;
+    const wrapper = render(profile, "en-US");
+    expect(wrapper.findAll(".resume-item-between ul").map(column => column.findAll("li").length)).toEqual([0, 3]);
+    expect(wrapper.get(".skill-name").text()).toBe("Walking");
+    expect(wrapper.findAll(".skill-item")).toHaveLength(7);
+    expect(wrapper.text()).not.toContain("Shanghai Rabbit Tech");
+    const entry = wrapper.get(".resume-experience");
+    expect(entry.text()).toContain("Shenzhen Meow Education");
+    expect(entry.classes()).toEqual(expect.arrayContaining(["hide-in-print", "allow-print-break"]));
+    wrapper.unmount();
+  });
+
+  it("filters nested entries after translation without mutating the profile", () => {
+    const profile = structuredClone(resume);
+    const job = profile.companies.items[0];
+    job.tags[0].enabled = false;
+    job.products.forEach(product => { product.enabled = false; });
+    profile.projects.items[2].highlights[0].enabled = false;
+    profile.individualProjects.items[0].details[1].enabled = false;
+    const before = structuredClone(profile);
+    const wrapper = render(profile, "en-US");
+    expect(wrapper.get(".project-badge").text()).toBe("Care");
+    expect(wrapper.get(".resume-experience").find(".products-badges").exists()).toBe(false);
+    expect(wrapper.findAll(".resume-list-circle li")).toHaveLength(3);
+    expect(wrapper.text()).not.toContain("Sayram Lake");
+    expect(wrapper.findAll(".project-detail")).toHaveLength(1);
+    expect(wrapper.text()).not.toContain("Handover notes");
+    expect(profile).toEqual(before);
     wrapper.unmount();
   });
 });
@@ -84,9 +179,9 @@ describe("resume rendering", () => {
     expect(wrapper.find(".resume-title h1").text()).toBe(resume.title);
     expect(wrapper.find(".resume-small").text()).toContain("2017");
     expect(wrapper.find(".content-description > ul").exists()).toBe(true);
-    expect(wrapper.findAll(".resume-item.hide")).toHaveLength(0);
+    expect(wrapper.findAll(".resume-item")).toHaveLength(6);
     wrapper.findAll('[role="progressbar"]').forEach((bar, index) => {
-      const skill = resume.skills[index];
+      const skill = resume.skills.items[index];
       expect(bar.attributes("aria-label")).toBe(skill.name);
       expect(bar.attributes("aria-valuenow")).toBe(String(skill.level));
       expect(bar.attributes("aria-valuemax")).toBe("100");
@@ -147,6 +242,7 @@ describe("resume rendering", () => {
         }],
       },
     });
+    expect(wrapper.find(".products-badges").exists()).toBe(false);
     expect(wrapper.get(".project-name").text()).toBe("<b>Project</b>");
     expect(wrapper.get(".content-description").text()).toContain("<strong>Description</strong>");
     expect(wrapper.get(".list-group-item").text()).toBe("<i>Highlight</i>");
@@ -168,7 +264,7 @@ describe("resume rendering", () => {
 
   it("hides an empty experience section", () => {
     const wrapper = mount(Experience, { props: { projects: [], title: "Empty" } });
-    expect(wrapper.classes()).toContain("hide");
+    expect(wrapper.find(".resume-item").exists()).toBe(false);
     expect(wrapper.findAll(".resume-experience")).toHaveLength(0);
     wrapper.unmount();
   });

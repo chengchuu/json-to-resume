@@ -3,6 +3,7 @@ import zhCN from "./zh-CN.js";
 import enUS from "./en-US.js";
 
 const defaultLocale = "zh-CN";
+export const localeNames = { "zh-CN": "中文", "en-US": "English" };
 export const messages = { "zh-CN": zhCN, "en-US": enUS };
 
 export function resolveLocale (language = defaultLocale) {
