@@ -218,27 +218,110 @@ export default {
       },
     ],
   },
+  // 以下公开记录仅用于演示，发布简历前请替换为自己的贡献。
+  openSourceContributions: {
+    enabled: true,
+    items: [
+      {
+        id: "typescript",
+        name: "TypeScript",
+        repository: "microsoft/TypeScript",
+        tags: [{ id: "compiler", name: "编译器", bgc: "secondary" }],
+        contributions: [
+          {
+            id: "const-type-parameters",
+            type: "pr",
+            number: 51865,
+            description: "为泛型参数引入 const 修饰符，让编译器在推断类型时保留字面量信息。",
+          },
+          {
+            id: "satisfies",
+            type: "pr",
+            number: 46827,
+            description: "实现 satisfies 运算符，在检查类型兼容性的同时保留表达式的推断类型。",
+          },
+          {
+            id: "variadic-tuples",
+            type: "pr",
+            number: 39094,
+            description: "支持可变参数元组，简化了拼接元组时的类型声明。",
+          },
+        ],
+      },
+      {
+        id: "react",
+        name: "React",
+        repository: "react/react",
+        tags: [{ id: "hooks", name: "Hooks", bgc: "react" }],
+        contributions: [
+          {
+            id: "strict-mode",
+            type: "issue",
+            number: 24502,
+            description: "复现并报告了开发环境中启用严格模式后，useEffect 在首次挂载时执行两次的现象。",
+          },
+          {
+            id: "hook-dependencies",
+            type: "issue",
+            number: 14920,
+            description: "收集开发者对 exhaustive-deps 规则的反馈，重点关注 Hook 依赖检查中的误报。",
+          },
+          {
+            id: "missing-fallback",
+            type: "pr",
+            number: 14068,
+            description: "改写组件挂起时的报错信息，提示开发者检查 Suspense 的 fallback 配置。",
+          },
+        ],
+      },
+    ],
+  },
   individualProjects: {
     enabled: true,
     items: [
       {
         id: "visit-log",
-        name: "上门喂猫记录表",
-        startDate: "2023-04",
-        endDate: "2023-05",
-        description: "把每次上门需要确认的事项整理成一张表，方便不同照护人交接。",
-        details: [
-          {
-            id: "checklist",
-            name: "照护清单",
-            value: "记录到访时间、喂食量、饮水情况和猫砂盆清理情况。",
-          },
-          {
-            id: "handover",
-            name: "交接备注",
-            value: "单独标注异常情况和下次到访时需要跟进的事项。",
-          },
-        ],
+        name: "上门喂猫服务记录与照护交接清单",
+        link: "https://example.com/projects/visit-log",
+        linkContent: "在线预览",
+      },
+      {
+        id: "feeding-planner",
+        name: "多猫家庭每日喂食计划与食量记录表",
+        link: "https://example.com/projects/feeding-planner",
+        linkContent: "查看模板",
+      },
+      {
+        id: "dog-walk-map",
+        name: "社区遛狗路线与宠物友好公园地图",
+        link: "https://example.com/projects/dog-walk-map",
+        linkContent: "打开地图",
+      },
+    ],
+  },
+  writingAndSpeaking: {
+    enabled: true,
+    items: [
+      {
+        id: "typescript-visit-log",
+        name: "技术文章：用 TypeScript 区分未填写和已完成的喂猫记录",
+        iconName: "line-cat",
+        linkContent: "阅读原文",
+        link: "https://example.com/articles/typescript-visit-log",
+      },
+      {
+        id: "react-care-checklist",
+        name: "演讲：用 React 管理多人协作的宠物照护清单",
+        iconName: "red-cat-pad",
+        linkContent: "查看幻灯片",
+        link: "https://example.com/talks/react-care-checklist",
+      },
+      {
+        id: "patent",
+        name: "专利：贵族猫粮系列「贵芬溶菌酶无谷猫粮」",
+        iconName: "gray-cat",
+        linkContent: "B0F2000000002103AD1C",
+        link: "https://example.com/",
       },
     ],
   },
@@ -291,18 +374,30 @@ export default {
     enabled: true,
     items: [
       {
-        id: "patent",
-        name: "专利：贵族猫粮系列「贵芬溶菌酶无谷猫粮」",
-        iconName: "gray-cat",
-        linkContent: "B0F2000000002103AD1C",
-        link: "https://example.com/",
-      },
-      {
         id: "exhibition",
         name: "展览：USHOWART《猫》公益艺术展（文明养宠主题）",
         iconName: "line-cat",
         linkContent: "长宁天山",
         link: "https://example.com/",
+      },
+      {
+        id: "adoption-day",
+        name: "志愿服务：在社区领养日为待领养的猫拍照，整理性格和生活习惯介绍。",
+        iconName: "gray-cat",
+      },
+      {
+        id: "photo-journal",
+        name: "摄影作品：《窗台上的猫》",
+        iconName: "pet-photography",
+        linkContent: "查看相册",
+        link: "https://example.com/photos/window-cats",
+      },
+      {
+        id: "workshop",
+        name: "社区活动：为第一次养猫的家庭举办新猫到家准备会。",
+        iconName: "pink-flower",
+        linkContent: "查看准备清单",
+        link: "https://example.com/guides/bringing-a-cat-home",
       },
       {
         id: "summary",

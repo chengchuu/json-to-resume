@@ -19,8 +19,10 @@ export default {
     basicInfo: "基本信息",
     workExperience: "工作经历",
     projectExperience: "项目经验",
-    personalProjects: "个人项目",
-    skills: "技能",
+    openSourceContributions: "开源贡献",
+    individualProjects: "个人项目",
+    writingAndSpeaking: "技术分享",
+    skills: "专业技能",
     others: "其他",
   },
 };

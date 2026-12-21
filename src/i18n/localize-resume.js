@@ -1,3 +1,4 @@
+import { validRepository, visibleContribution } from "../utils/contributions.js";
 import { localeNames, resolveLocale } from "./index.js";
 import zhCN from "@resume-zh-CN";
 import enUS from "@resume-en-US";
@@ -5,18 +6,26 @@ import enUS from "@resume-en-US";
 const translations = { "zh-CN": zhCN, "en-US": enUS };
 const textFields = new Set([
   "title", "pageAndFileName", "label", "value", "valueHtml", "name", "text",
-  "department", "position", "description", "descriptionHtml", "linkContent",
+  "department", "position", "description", "descriptionHtml",
 ]);
 
-function hasTranslation (source, translation) {
+function hasTranslation (source, translation, list) {
   if (!translation || source.enabled === false) return false;
+  if (list === "openSourceContributions") {
+    if (!validRepository(source.repository) || !source.contributions?.some(visibleContribution)) return false;
+  }
+  if (list === "contributions" && !visibleContribution(source)) return false;
+  if (["individualProjects", "writingAndSpeaking", "others"].includes(list) && source.link
+    && typeof translation.linkContent === "string" && translation.linkContent.trim()) return true;
   return Object.entries(source).some(([key, value]) => {
     if (!Object.hasOwn(translation, key)) return false;
+    if (list === "individualProjects" && key !== "name") return false;
     const translated = translation[key];
     if (textFields.has(key)) return typeof translated === "string" && translated.trim() !== "";
+    if (key === "others" && value?.enabled !== true) return false;
     if (value?.enabled === false) return false;
     const items = key === "personInfo" ? [...value.left, ...value.right] : value?.items ?? value;
-    return Array.isArray(items) && items.some(item => hasTranslation(item, translated?.[item.id]));
+    return Array.isArray(items) && items.some(item => hasTranslation(item, translated?.[item.id], key));
   });
 }
 
@@ -39,6 +48,7 @@ function translateFields (source, translation, path) {
       result[key] = translated;
     }
   }
+  if (source.link && typeof translation.linkContent === "string") result.linkContent = translation.linkContent;
   return result;
 }
 

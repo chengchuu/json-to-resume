@@ -27,43 +27,44 @@
       <m-resume-experience :projects="resume.companies" :title="$t('sections.workExperience')"></m-resume-experience>
       <!-- 项目经验 -->
       <m-resume-experience :projects="resume.projects" :title="$t('sections.projectExperience')"></m-resume-experience>
-      <!-- 个人项目 -->
-      <m-resume-experience :projects="resume.individualProjects" :title="$t('sections.personalProjects')"></m-resume-experience>
-      <!-- 技能 -->
-      <div v-if="resume.skills.length" class="resume-item">
-        <h3>{{ $t("sections.skills") }}</h3>
-        <div class="skill-show">
-          <div class="skill-item" v-for="(skill, index) in resume.skills" :key="`skill-item-${index}`">
-            <span class="skill-name">{{ skill.name }}</span>
-            <div class="progress skill-progress" style="height: 12px">
-              <div class="progress-bar" role="progressbar"
-                :aria-label="skill.name"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                :aria-valuenow="skill.level"
-                :style="{ width: skill.level + '%' }"></div>
+      <!-- 开源贡献 -->
+      <m-resume-experience :projects="resume.openSourceContributions" :title="$t('sections.openSourceContributions')"></m-resume-experience>
+      <template v-for="key in ['individualProjects', 'writingAndSpeaking', 'skills', 'others']" :key="key">
+        <div v-if="resume[key].length" class="resume-item">
+          <h3>{{ key === "others" && profile.others.title ? profile.others.title : $t(`sections.${key}`) }}</h3>
+          <div v-if="key === 'skills'" class="skill-show">
+            <div class="skill-item" v-for="(skill, index) in resume.skills" :key="`skill-item-${index}`">
+              <span class="skill-name">{{ skill.name }}</span>
+              <div class="progress skill-progress" style="height: 12px">
+                <div class="progress-bar" role="progressbar"
+                  :aria-label="skill.name"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  :aria-valuenow="skill.level"
+                  :style="{ width: skill.level + '%' }"></div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="patent">
+            <div class="patent-item" v-for="entry in resume[key]" :key="entry.id"
+              :class="key === 'individualProjects' && { 'hide-in-print': entry.hideInPrint, 'keep-together': !entry.allowPrintBreak }"
+            >
+              <template v-if="key !== 'individualProjects'">
+                <span v-if="entry.iconName" :class="`icon-${entry.iconName}`" aria-hidden="true"></span>
+                <span v-if="entry.iconLink" class="icon-link" :style="{ backgroundImage: `url(${entry.iconLink})` }"></span>
+              </template>
+              <span>{{ entry.name }}<template v-if="key !== 'individualProjects' && (entry.descriptionHtml ?? entry.description)">
+                  {{ $t("punctuation.colon") }}<span v-if="entry.descriptionHtml != null" v-html="entry.descriptionHtml"></span><template v-else>{{ entry.description }}</template>
+                </template><a
+                  v-if="entry.link && entry.linkContent !== ''"
+                  class="resume-inline-link"
+                  :href="entry.link" target="_blank" rel="noopener"
+                >{{ entry.linkContent ?? entry.link }}</a>
+              </span>
             </div>
           </div>
         </div>
-      </div>
-      <!-- 其他 -->
-      <div v-if="resume.others.length" class="resume-item">
-        <h3>{{ $t("sections.others") }}</h3>
-        <div class="patent">
-          <div class="patent-item" v-for="( patent, index ) in resume.others" :key="`patent-item-${index}`">
-            <span v-if="patent.iconName" :class="`icon-${patent.iconName}`" alt="Patent ICON"></span>
-            <span v-if="patent.iconLink" class="icon-link" :style="{ backgroundImage: `url(${patent.iconLink})` }"></span>
-            <span>
-              {{ patent.name }}
-              <span v-if="patent.linkContent">
-                [<a :href="patent.link" target="_blank" rel="noopener">{{ patent.linkContent }}</a>]
-              </span>
-            </span>
-            <span v-if="patent.descriptionHtml != null" v-html="patent.descriptionHtml"></span>
-            <span v-else-if="patent.description">{{ patent.description }}</span>
-          </div>
-        </div>
-      </div>
+      </template>
     </div>
   </div>
 </template>

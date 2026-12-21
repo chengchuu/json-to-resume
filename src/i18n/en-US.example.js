@@ -122,20 +122,48 @@ export default {
       },
     },
   },
+  openSourceContributions: {
+    typescript: {
+      tags: { compiler: { name: "Compiler" } },
+      contributions: {
+        "const-type-parameters": { description: "Added const type parameters to preserve literal types during inference." },
+        "satisfies": { description: "Implemented the satisfies operator to check type compatibility while retaining the inferred type of an expression." },
+        "variadic-tuples": { description: "Added variadic tuple types to simplify type declarations for tuple concatenation." },
+      },
+    },
+    react: {
+      contributions: {
+        "strict-mode": { description: "Reproduced and reported a double invocation of useEffect on initial mount in development under Strict Mode." },
+        "hook-dependencies": { description: "Collected developer feedback on false positives in the exhaustive-deps rule for React Hooks." },
+        "missing-fallback": { description: "Clarified the error message shown when a component suspends without a fallback." },
+      },
+    },
+  },
   individualProjects: {
     "visit-log": {
-      name: "Cat Visit Log",
-      description: "Created a single form for each visit so the next sitter could pick up where the previous one left off.",
-      details: {
-        checklist: {
-          name: "Care checklist",
-          value: "Log the visit time, food portions, water intake and litter box cleaning.",
-        },
-        handover: {
-          name: "Handover notes",
-          value: "Flag unusual behavior and list what the next sitter should check.",
-        },
-      },
+      name: "Cat Sitting Visit Log and Handover Checklist",
+      linkContent: "Live Demo",
+    },
+    "feeding-planner": {
+      name: "Daily Feeding Schedule and Food Intake Log for Multiple Cats",
+      linkContent: "View Template",
+    },
+    "dog-walk-map": {
+      name: "Map of Neighborhood Dog Walking Routes and Pet-Friendly Parks",
+      linkContent: "Open Map",
+    },
+  },
+  writingAndSpeaking: {
+    "typescript-visit-log": {
+      name: "Article: Modeling Pending and Completed Cat Feeding Logs in TypeScript",
+      linkContent: "Read article",
+    },
+    "react-care-checklist": {
+      name: "Talk: Building a Shared Pet Care Checklist with React",
+      linkContent: "View slides",
+    },
+    patent: {
+      name: "Patent: Noble Cat Food • Guifen Grain-Free Cat Food with Lysozyme",
     },
   },
   skills: {
@@ -165,12 +193,20 @@ export default {
     },
   },
   others: {
-    patent: {
-      name: "Patent: Noble Cat Food • Guifen Grain-Free Cat Food with Lysozyme",
-    },
     exhibition: {
       name: "Exhibition: USHOWART Cats, a charity art show promoting responsible pet care",
       linkContent: "Tianshan, Changning",
+    },
+    "adoption-day": {
+      name: "Volunteering: Photographed cats at a community adoption event and wrote profiles about their personalities and routines.",
+    },
+    "photo-journal": {
+      name: "Photography: Cats on Windowsills",
+      linkContent: "View Album",
+    },
+    workshop: {
+      name: "Community event: I led a workshop for first-time cat owners on how to prepare for a new cat at home.",
+      linkContent: "View Checklist",
     },
     summary: {
       name: "Summary: I plan visits around each cat's routine and preferences. When something seems unusual, I note what happened and when, then contact the owner promptly.",

@@ -47,13 +47,23 @@ Show the language selector at the top right only when at least two languages are
 
 Write original strings in the profile using `defaultLocale` and select the display language with `locale`. Apply sparse translations by stable string ID in `src/i18n/localize-resume.js`. IDs must be unique within each list. Both personal information columns share one ID namespace. Each highlight has an `id` and `text`. Preserve source order, dates, URLs, styling, levels and print flags. Missing translations retain original text. Explicit empty strings stay empty. Warn in development for missing translation files and unknown IDs.
 
+Maintain sentence punctuation in the profile and each translation file. End statements with `。` in Chinese and `.` in English, before any trailing link. Omit final periods from headings, titles, names, tags and link labels. Judge each entry by its meaning, since `name` can also contain a statement. Never append periods in the renderer.
+
 Render ordinary text and `highlights` with Vue interpolation. Only explicit `descriptionHtml` and `valueHtml` fields may contain trusted HTML. Preserve list markup and print pagination. When adding text fields, update the resolver, bilingual example, README, and regression tests.
 
 ## Section visibility
 
-Use `{ enabled, items }` for `companies`, `projects`, `individualProjects`, `skills`, and `others`. Keep `personInfo` as `{ enabled, left, right }`. Nested tags, products, details and highlights remain arrays. Only explicit `enabled: false` disables a section or item. Keep switches in the profile. Translation maps remain keyed directly by ID.
+Use `{ enabled, items }` for `companies`, `projects`, `openSourceContributions`, `individualProjects`, `writingAndSpeaking`, and `skills`. Use the heading 技术分享 / Writing & Speaking for `writingAndSpeaking`. Keep `personInfo` as `{ enabled, left, right }`. Nested tags, products, details and highlights remain arrays. Render `individualProjects`, `writingAndSpeaking`, `skills`, and `others` in that order. The optional `others` section requires explicit `enabled: true`. All other sections and all items default to enabled. Preserve optional examples and their translations when reorganizing sections. Use `enabled: false` to hide them unless removal is requested. Use a shared custom `others.title` or the localized default heading. Entries support a topic, optional description and optional link. Keep switches in the profile. Translation maps remain keyed directly by ID.
 
 Validate IDs and localize before filtering in `src/utils/resolve-resume.js`. Keep disabled entries available for translation and leave the source unchanged. Use `v-if` to omit disabled or empty sections, including sections with no enabled entries. Keep both personal information columns if either has visible fields. Visibility does not remove private data from bundles. Preserve the separate `hideInPrint` and `allowPrintBreak` rules for visible entries.
+
+Render Personal Projects (个人项目) with the compact Writing & Speaking list. Show only the project name and one link per entry. Translate `name` and `linkContent` by stable `id` and share the source `link` across locales. Omit the timeline, dates, icons and details. Keep each row together in print unless `allowPrintBreak` is true and honor `hideInPrint`.
+
+## Open source contributions
+
+Place the optional `openSourceContributions` section between Project Experience and Personal Projects. Reuse the experience timeline and print rules. Each item represents one GitHub repository (`owner/repo`) with a linked name and a compact `contributions` list. Build links from `type` (`pr` or `issue`) and the positive integer `number`. Translate descriptions by repository and contribution IDs. Omit repositories with no enabled contributions, including from language availability checks. Identify public records as examples once in the profile comment and README. Write each contribution as a concise resume statement without a repeated “示例：” or “Example:” prefix.
+
+Use `.resume-inline-link` for PR and Issue links and for links following text in Personal Projects, Writing & Speaking and Additional Information. Keep the anchor adjacent to the text in the template so its 8px margin supplies the entire gap. Omit brackets and leave no gap when the link is absent. Keep short labels intact and let oversized URLs wrap within the available width. Preserve link colors, underlines and print rules.
 
 ## Visual design
 

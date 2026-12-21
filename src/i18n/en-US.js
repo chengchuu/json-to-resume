@@ -19,8 +19,10 @@ export default {
     basicInfo: "Basic Information",
     workExperience: "Work Experience",
     projectExperience: "Project Experience",
-    personalProjects: "Personal Projects",
-    skills: "Skills",
+    openSourceContributions: "Open Source Contributions",
+    individualProjects: "Personal Projects",
+    writingAndSpeaking: "Writing & Speaking",
+    skills: "Technical Skills",
     others: "Additional Information",
   },
 };

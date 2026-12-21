@@ -520,6 +520,10 @@ $colours: map-merge(
     display: flex;
     margin-bottom: $column-padding;
 
+    &:has(+ .project-detail) {
+      margin-bottom: 4px;
+    }
+
     .detail-name {
       color: $font-color-lighten;
       flex: 0 0 auto;
@@ -601,6 +605,13 @@ $colours: map-merge(
         background: $bgc-color-primary;
       }
     }
+  }
+
+  .resume-inline-link {
+    display: inline-block;
+    margin-inline-start: $column-padding;
+    max-width: calc(100% - #{$column-padding});
+    overflow-wrap: anywhere;
   }
 
   .patent-item {

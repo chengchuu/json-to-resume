@@ -28,6 +28,57 @@ describe("available resume languages", () => {
     expect(availableLocales(source, dictionaries)).toEqual(["zh-CN"]);
   });
 
+  it("ignores translations for repositories without visible contributions", () => {
+    const profile = structuredClone(resume);
+    const dictionaries = { "en-US": { openSourceContributions: { typescript: { name: "TS" } } } };
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN", "en-US"]);
+    profile.openSourceContributions.items[0].contributions.forEach(item => { item.enabled = false; });
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN"]);
+  });
+
+  it("does not offer a language only used by an invalid contribution", () => {
+    const profile = structuredClone(resume);
+    const ts = profile.openSourceContributions.items[0];
+    const item = ts.contributions[0];
+    const contributions = { [item.id]: { description: "Translated" } };
+    const dictionaries = { "en-US": { openSourceContributions: { typescript: { contributions } } } };
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN", "en-US"]);
+    item.type = "typo";
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN"]);
+    item.type = "pr";
+    ts.repository = "missing-owner";
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN"]);
+  });
+
+  it("uses a translated caption even when the original displays the URL", () => {
+    const profile = structuredClone(resume);
+    const project = profile.individualProjects.items[0];
+    delete project.linkContent;
+    const dictionaries = { "en-US": { individualProjects: { [project.id]: { linkContent: "Preview" } } } };
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN", "en-US"]);
+    expect(localizeResume(profile, "en-US", dictionaries).individualProjects.items[0].linkContent).toBe("Preview");
+    expect(project).not.toHaveProperty("linkContent");
+  });
+
+  it("ignores hidden personal project details and captions without links", () => {
+    const profile = structuredClone(resume);
+    const project = profile.individualProjects.items[0];
+    delete project.link;
+    project.description = "说明";
+    const translation = { linkContent: "Preview", description: "Notes" };
+    const dictionaries = { "en-US": { individualProjects: { [project.id]: translation } } };
+    expect(availableLocales(profile, dictionaries)).toEqual(["zh-CN"]);
+  });
+
+  it("only counts optional entries when their section is explicitly enabled", () => {
+    const source = structuredClone(resume);
+    const dictionaries = { "en-US": { others: { summary: { name: "Summary" } } } };
+    delete source.others.enabled;
+    expect(availableLocales(source, dictionaries)).toEqual(["zh-CN"]);
+    source.others.enabled = true;
+    expect(availableLocales(source, dictionaries)).toEqual(["zh-CN", "en-US"]);
+  });
+
   it("supports English originals with optional Chinese translations", () => {
     const source = { ...resume, defaultLocale: "en-US" };
     expect(availableLocales(source, {})).toEqual(["en-US"]);
@@ -41,6 +92,7 @@ describe("profile translations", () => {
   it("matches nested items by ID across reordering and column changes", () => {
     const source = structuredClone(resume);
     source.companies.items.reverse();
+    source.writingAndSpeaking.items.reverse();
     source.companies.items[1].products.reverse();
     source.personInfo.right.push(source.personInfo.left.shift());
     const before = structuredClone(source);
@@ -48,7 +100,7 @@ describe("profile translations", () => {
     expect(result.companies.items[1].name).toBe("Shanghai Rabbit Tech");
     expect(result.companies.items[1].products[0].name).toBe("Tom and Jerry");
     expect(result.personInfo.right.at(-1).value).toBe("Mao Ning");
-    expect(result.others.items[1].linkContent).toBe("Tianshan, Changning");
+    expect(result.writingAndSpeaking.items.at(-1).linkContent).toBe("Read article");
     expect(source).toEqual(before);
   });
 
@@ -57,14 +109,14 @@ describe("profile translations", () => {
       ...resume,
       defaultLocale: "en-US",
       locale: "zh-CN",
-      individualProjects: { items: [{
+      projects: { items: [{
         id: "demo", enabled: false, name: "Demo", description: "Notes", hideInPrint: true, allowPrintBreak: true,
         details: [{ id: "role", name: "Role", valueHtml: "<em>Editor</em>" }],
       }] },
     };
     const translated = localizeResume(source, source.locale, {
       "zh-CN": {
-        individualProjects: {
+        projects: {
           demo: {
             enabled: true, description: "", hideInPrint: false, allowPrintBreak: false,
             details: { role: { valueHtml: "<em>编辑</em>" } },
@@ -72,7 +124,7 @@ describe("profile translations", () => {
         },
       },
     });
-    expect(translated.individualProjects.items[0]).toEqual({
+    expect(translated.projects.items[0]).toEqual({
       id: "demo", enabled: false, name: "Demo", description: "", hideInPrint: true, allowPrintBreak: true,
       details: [{ id: "role", name: "Role", valueHtml: "<em>编辑</em>" }],
     });

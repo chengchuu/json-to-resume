@@ -20,7 +20,8 @@
               <span v-if="project.iconLink" class="project-logo">
                 <i class="icon" :style="{ backgroundImage: `url(${project.iconLink})` }"></i>
               </span>
-              <span>{{ project.name }}</span>
+              <a v-if="project.repository" :href="`https://github.com/${project.repository}`" target="_blank" rel="noopener">{{ project.name }}</a>
+              <span v-else>{{ project.name }}</span>
               <span v-if="project.tags?.length" class="project-badges">
                 <span v-for="(tag, index) in project.tags"
                   :key="`project-badges-${index}`"
@@ -39,7 +40,7 @@
               <span>{{ formatMonth(project.endDate, $t) }}</span>
             </span>
           </div>
-          <div class="department">
+          <div v-if="!project.repository" class="department">
             <span>{{ project.department }}</span>
             <span>{{ project.position }}</span>
           </div>
@@ -47,7 +48,17 @@
         <div class="content-description">
           <div v-if="project.descriptionHtml != null" v-html="project.descriptionHtml"></div>
           <template v-else>{{ project.description }}</template>
-          <ul v-if="project.highlights?.length" class="list-group list-group-flush resume-list-circle">
+          <ul v-if="project.contributions?.length" class="list-group list-group-flush resume-list-circle">
+            <li v-for="item in project.contributions" :key="item.id" class="list-group-item">
+              <span>{{ item.description }}<a
+                  class="resume-inline-link"
+                  :href="`https://github.com/${project.repository}/${item.type === 'pr' ? 'pull' : 'issues'}/${item.number}`"
+                  target="_blank" rel="noopener"
+                >{{ item.type === "pr" ? "PR" : "Issue" }}&nbsp;#{{ item.number }}</a>
+              </span>
+            </li>
+          </ul>
+          <ul v-if="project.highlights?.length" class="project-highlights list-group list-group-flush resume-list-circle">
             <li v-for="highlight in project.highlights" :key="highlight.id" class="list-group-item">{{ highlight.text }}</li>
           </ul>
         </div>
