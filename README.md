@@ -26,15 +26,22 @@ git clone --filter=blob:none https://github.com/chengchuu/json-to-resume.git
 RESUME_PROFILE=cat
 ```
 
-`cat` 是自选的文件后缀，可以使用英文字母、数字、下划线和连字符。开发和构建时，项目只会选择后缀匹配的简历和译文。修改后缀或增删文件后，请重启开发服务器。指定的简历不存在时，启动和构建都会报错。
+`cat` 只是示例，你可以换成自己的名字或其他代称。后缀只能包含英文字母、数字、下划线和连字符。请确保简历和译文的文件后缀与 `RESUME_PROFILE` 的值一致。
 
 | RESUME_PROFILE | 简历原文 | 英文译文（可选） |
 | --- | --- | --- |
 | `example`（默认） | `src/conf/resume.example.js` | `src/i18n/en-US.example.js` |
 | `cat` | `src/conf/resume.cat.js` | `src/i18n/en-US.cat.js` |
-| `another` | `src/conf/resume.another.js` | `src/i18n/en-US.another.js` |
 
-在 macOS 或 Linux 上，可以临时指定后缀，例如 `RESUME_PROFILE=another npm run dev` 或 `RESUME_PROFILE=example npm run build`。Git 默认忽略本地环境配置和非示例简历及其译文。
+在 macOS 或 Linux 上，运行 `RESUME_PROFILE=cat npm run dev` 可以临时预览自己的简历，运行 `RESUME_PROFILE=example npm run build` 可以构建示例简历。两条命令都不会修改 `.env.local`。
+
+修改后缀或增删文件后，请重启开发服务器。指定的简历不存在时，启动和构建都会报错。
+
+> **隐私提示**
+>
+> 为保护你的隐私，Git 默认忽略 `.env.local` 和按上述方式新建的个人简历及译文。这些文件不会随常规提交推送到远程仓库。示例文件已纳入版本控制，请勿直接在其中填写个人信息。
+>
+> 如果你希望将个人简历或译文提交到仓库，请自行修改项目根目录的 [`.gitignore`](./.gitignore)，只为需要提交的文件添加例外规则。
 
 ### 配置字段
 
