@@ -220,7 +220,7 @@ export default {
   },
   // 以下公开记录仅用于演示，发布简历前请替换为自己的贡献。
   openSourceContributions: {
-    enabled: true,
+    enabled: false,
     items: [
       {
         id: "typescript",
@@ -277,7 +277,7 @@ export default {
     ],
   },
   individualProjects: {
-    enabled: true,
+    enabled: false,
     items: [
       {
         id: "visit-log",
@@ -300,7 +300,7 @@ export default {
     ],
   },
   writingAndSpeaking: {
-    enabled: true,
+    enabled: false,
     items: [
       {
         id: "typescript-visit-log",

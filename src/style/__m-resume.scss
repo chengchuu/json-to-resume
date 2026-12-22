@@ -617,10 +617,12 @@ $colours: map-merge(
   .patent-item {
     font-size: 15px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
 
     span[class^="icon-"] {
       @extend .product-icon;
+      flex-shrink: 0;
+      margin-top: ($line-height-base - 1) * 0.5em;
     }
   }
 
