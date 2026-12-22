@@ -13,6 +13,30 @@ test("keeps the original resume layout on narrow screens", async ({ page }) => {
   await expect(page.locator(".content-description").first()).toHaveCSS("overflow-wrap", "normal");
 });
 
+test("centers list icons on the first line when text wraps", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "English" }).click();
+  const row = page.locator(".patent-item").filter({ has: page.locator('span[class^="icon-"]') }).last();
+  for (const media of ["screen", "print"]) {
+    await page.emulateMedia({ media });
+    const metrics = await row.evaluate(element => {
+      element.style.width = "320px";
+      const [icon, text] = element.children;
+      const rect = icon.getBoundingClientRect();
+      const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+      return {
+        lines: text.offsetHeight / lineHeight,
+        offset: rect.top + rect.height / 2 - text.getBoundingClientRect().top - lineHeight / 2,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    expect(metrics.lines).toBeGreaterThan(1);
+    expect(Math.abs(metrics.offset)).toBeLessThan(1);
+    expect(metrics.width).toBe(metrics.height);
+  }
+});
+
 test("spaces inline links without brackets and wraps only oversized labels", async ({ page }) => {
   await page.goto("./");
   const links = page.locator(".resume-list-circle li a, .patent-item a");
