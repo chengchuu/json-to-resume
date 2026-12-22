@@ -1,6 +1,6 @@
 {
   "name": "json-to-resume",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "A tool to generate the resume.",
   "author": {
     "name": "Cheng",
@@ -9,77 +9,56 @@
   },
   "private": false,
   "scripts": {
-    "dev": "webpack serve --config build/webpack.dev.conf.js",
+    "dev": "vite",
     "e2e:install": "playwright install chromium",
     "build": "cross-env BASE_PATH=/ node build/build.js",
     "build:pages": "cross-env BASE_PATH=/json-to-resume/ node build/build.js",
     "validate:pages": "node scripts/validate-pages.js",
-    "test:node": "node --test test/node/pages-path.spec.js",
-    "unit": "cross-env BABEL_ENV=test karma start test/unit/karma.conf.js --single-run",
+    "test:node": "node --test test/node/pages-path.spec.js test/node/resume-profile.spec.js",
+    "unit": "vitest run --coverage",
     "e2e": "playwright test",
     "test": "npm run test:node && npm run unit && npm run e2e",
     "lint": "eslint .",
-    "lint-fix": "eslint . --fix",
-    "prepare": "husky"
+    "lint:fix": "eslint . --fix",
+    "prepare": "husky",
+    "preview": "cross-env BASE_PATH=/ vite preview",
+    "preview:pages": "cross-env BASE_PATH=/json-to-resume/ vite preview",
+    "e2e:preview": "cross-env E2E_MODE=preview playwright test",
+    "e2e:pages": "cross-env E2E_MODE=pages playwright test"
   },
   "dependencies": {
-    "bootstrap": "^4.6.2",
-    "bootstrap-vue": "^2.23.1",
-    "vue": "2.7.16",
-    "vue-router": "^3.6.5"
+    "vue": "3.5.44",
+    "vue-i18n": "11.5.2"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/preset-env": "^7.28.3",
     "@eslint/js": "^9.35.0",
     "@html-eslint/eslint-plugin": "^0.47.0",
     "@html-eslint/parser": "^0.47.0",
-    "@playwright/test": "1.55.0",
+    "@playwright/test": "1.55.1",
     "@stylistic/eslint-plugin": "^4.4.1",
-    "@vue/test-utils": "^1.3.6",
+    "@vitejs/plugin-vue": "6.0.10",
+    "@vitest/coverage-v8": "5.0.5",
+    "@vue/compiler-sfc": "3.5.44",
+    "@vue/test-utils": "2.5.1",
     "autoprefixer": "^10.4.21",
-    "babel-loader": "^9.2.1",
-    "babel-plugin-istanbul": "^7.0.0",
-    "chai": "^4.5.0",
     "cross-env": "^7.0.3",
-    "css-loader": "^7.1.2",
-    "css-minimizer-webpack-plugin": "^7.0.2",
     "eslint": "^9.35.0",
     "eslint-plugin-vue": "^10.4.0",
     "globals": "^16.3.0",
-    "html-webpack-plugin": "^5.6.4",
     "husky": "^9.1.7",
-    "karma": "^6.4.4",
-    "karma-chrome-launcher": "^3.2.0",
-    "karma-coverage": "^2.2.1",
-    "karma-mocha": "^2.0.1",
-    "karma-sourcemap-loader": "^0.4.0",
-    "karma-spec-reporter": "^0.0.36",
-    "karma-webpack": "^5.0.1",
+    "jsdom": "26.1.0",
     "lint-staged": "^16.1.5",
-    "mazey": "^5.9.1",
-    "mini-css-extract-plugin": "^2.9.4",
-    "mocha": "^11.7.1",
     "postcss": "^8.5.6",
-    "postcss-loader": "^8.1.1",
+    "rollup-plugin-visualizer": "7.1.1",
     "sass": "1.77.8",
-    "sass-loader": "^16.0.5",
-    "terser-webpack-plugin": "^5.3.14",
-    "vue-loader": "^15.11.1",
-    "vue-style-loader": "^4.1.3",
-    "vue-template-compiler": "2.7.16",
-    "webpack": "^5.101.3",
-    "webpack-bundle-analyzer": "^4.10.2",
-    "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^5.2.2",
-    "webpack-merge": "^6.0.1"
+    "vite": "8.3.7",
+    "vitest": "5.0.5"
+  },
+  "overrides": {
+    "glob@13": "^14.0.6",
+    "minimatch@10": "^11.0.8"
   },
   "lint-staged": {
     "*.{js,mjs,vue,html}": "eslint --fix"
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not ie <= 8"
-  ]
+  }
 }

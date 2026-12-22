@@ -4,6 +4,7 @@ public/** linguist-detectable=false
 scripts/** linguist-detectable=false
 test/** linguist-detectable=false
 src/**/*.scss linguist-detectable=false
+/index.html linguist-detectable=false
 *.ts text eol=lf
 *.js text eol=lf
 *.json text eol=lf

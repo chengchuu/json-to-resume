@@ -1,4 +1,4 @@
-allowBuilds:
-  bootstrap-vue: false
-ignoredBuiltDependencies:
-  - bootstrap-vue
+# Keep these in sync with the npm overrides used by GitHub Actions.
+overrides:
+  "glob@13": "^14.0.6"
+  "minimatch@10": "^11.0.8"

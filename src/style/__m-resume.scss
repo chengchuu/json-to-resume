@@ -289,12 +289,61 @@ $colours: map-merge(
     @extend %module-border-bottom;
   }
 
+  @media screen {
+    .has-language-switch {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1em;
+
+      h1 {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .language-switch {
+      flex: none;
+      display: flex;
+      align-items: baseline;
+      gap: $column-padding;
+
+      [aria-current] {
+        font-weight: 600;
+      }
+
+      .language-separator {
+        color: $border-color-primary;
+      }
+
+      button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: $font-color-lighten;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+          color: $bgc-color-primary;
+        }
+      }
+    }
+  }
+
   .resume-info-name {
     color: $font-color-lighten;
   }
 
   .resume-experience-content {
     flex: 1 1 auto;
+
+    // Keep the existing spacing when there is no product row.
+    > .content-description:last-child {
+      margin-bottom: $column-padding;
+    }
 
     .company-name,
     .project-name,
@@ -429,6 +478,7 @@ $colours: map-merge(
   }
 
   .resume-item {
+    @extend %module-border-bottom;
     padding: 24px 0;
 
     >h3 {
@@ -445,10 +495,6 @@ $colours: map-merge(
         background: $bgc-color-primary;
         margin-right: 12px;
       }
-    }
-
-    &:nth-last-child(n + 3) {
-      @extend %module-border-bottom;
     }
 
     .resume-experience {
@@ -472,9 +518,10 @@ $colours: map-merge(
 
   .project-detail {
     display: flex;
+    margin-bottom: $column-padding;
 
-    &:nth-last-child(n + 2) {
-      margin-bottom: $column-padding;
+    &:has(+ .project-detail) {
+      margin-bottom: 4px;
     }
 
     .detail-name {
@@ -560,6 +607,13 @@ $colours: map-merge(
     }
   }
 
+  .resume-inline-link {
+    display: inline-block;
+    margin-inline-start: $column-padding;
+    max-width: calc(100% - #{$column-padding});
+    overflow-wrap: anywhere;
+  }
+
   .patent-item {
     font-size: 15px;
     display: flex;
@@ -570,40 +624,44 @@ $colours: map-merge(
     }
   }
 
-  .resume-footer {
-    display: flex;
-    align-items: center;
-    color: $font-color-lighten;
-    margin-top: 5px;
-
-    .author {
-      color: inherit;
-      text-decoration: none;
-      border: none;
-    }
-  }
-
-  .footer-content {
-    padding: 0 1em;
-  }
-
-  .footer-line {
-    flex: 1 0 auto;
-    height: 1px;
-    background-color: $border-color-primary;
-  }
-
-  .hide {
-    display: none;
-  }
-
-  .hide-in-print {
-    @media print {
+  @media print {
+    .language-switch,
+    .hide-in-print {
       display: none;
+    }
+
+    .resume-experience:not(.allow-print-break),
+    .content-title,
+    .resume-experience p,
+    .resume-experience li,
+    .project-detail,
+    .products-badges,
+    .keep-together {
+      break-inside: avoid;
+    }
+
+    .content-title {
+      break-after: avoid;
+    }
+
+    span.keep-together {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .resume-experience {
+      orphans: 3;
+      widows: 3;
     }
   }
 
   .resume-timeline {
     font-style: italic;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .m-resume {
+    padding: 20px 16px;
   }
 }

@@ -1,8 +1,6 @@
 # Cache & Log
-server/
-mazey-ui/
-.sass-cache
 package-lock.json
+yarn.lock
 .DS_Store
 node_modules/
 dist/
@@ -10,13 +8,20 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 test/unit/coverage
-test/e2e/reports
 playwright-report/
 test-results/
-selenium-debug.log
-
-# Editor directories and files
 .idea
+# Local profiles and translations
+.env.local
+.env.*.local
+/src/conf/resume.js
+/src/conf/resume.*.js
+!/src/conf/resume.example.js
+/src/i18n/en-US.*.js
+/src/i18n/zh-CN.*.js
+!/src/i18n/en-US.example.js
+!/src/i18n/zh-CN.example.js
+*.cheng.js
 *.suo
 *.ntvs*
 *.njsproj
