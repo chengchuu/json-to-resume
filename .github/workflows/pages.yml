@@ -27,7 +27,8 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: npm install
+        # npm 10 crashes while resolving Vitest peer dependencies.
+        run: npx --yes npm@11.19.1 install
 
       - name: Install Playwright Chromium
         run: npm run e2e:install -- --with-deps

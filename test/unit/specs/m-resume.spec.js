@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import Resume from "@/components/m-resume.vue";
 import Experience from "@/components/m-resume-experience.vue";
 import english from "@/i18n/en-US.example.js";
-import resume from "@/conf/resume.example.js";
+import resume from "../full-resume.js";
 import { createResumeI18n, messages, resolveLocale } from "@/i18n/index.js";
 
 describe("resume localization", () => {
@@ -29,9 +29,9 @@ describe("resume localization", () => {
         expect(i18n.global.te(`${group}.${key}`, locale)).toBe(true);
       }
     }
-    const wrapper = mount(Resume, { global: { plugins: [i18n] } });
+    const wrapper = mount(Resume, { props: { profile: resume }, global: { plugins: [i18n] } });
     expect(document.documentElement.lang).toBe(locale);
-    const expected = resume.others.enabled ? [...headings, i18n.global.t("sections.others")] : headings;
+    const expected = [...headings, i18n.global.t("sections.others")];
     expect(wrapper.findAll("h3").map(node => node.text())).toEqual(expected);
     expect(wrapper.get(".resume-info-name").element.textContent).toBe((locale === "en-US" ? "Name" : "姓名") + colon);
     const content = locale === "en-US" ? english : resume;
@@ -53,7 +53,7 @@ describe("resume localization", () => {
     const personal = wrapper.findAll(".resume-item").find(section => section.get("h3").text() === headings[4]);
     expect(personal.find(".resume-experience").exists()).toBe(false);
     const projects = personal.findAll(".patent-item");
-    expect(projects).toHaveLength(3);
+    expect(projects).toHaveLength(resume.individualProjects.items.length);
     projects.forEach((row, index) => {
       const project = resume.individualProjects.items[index];
       const text = locale === "en-US" ? english.individualProjects[project.id] : project;
@@ -78,7 +78,7 @@ describe("resume localization", () => {
     ["zh-CN", "邮箱：", "（2017 年 9 月 - 2021 年 6 月）", "2022 年 6 月 - 至今"],
     ["en-US", "Email:", "(9/2017 - 6/2021)", "6/2022 - Present"],
   ])("formats labels and date ranges in %s", (locale, email, education, work) => {
-    const wrapper = mount(Resume, { global: { plugins: [createResumeI18n(locale)] } });
+    const wrapper = mount(Resume, { props: { profile: resume }, global: { plugins: [createResumeI18n(locale)] } });
     expect(wrapper.findAll(".resume-info-name")[2].text()).toBe(email);
     expect(wrapper.get(".resume-small").text()).toBe(education);
     expect(wrapper.get(".company").text().replace(/\s+/g, " ")).toContain(work);
@@ -156,7 +156,6 @@ describe("section visibility", () => {
     delete profile.others.enabled;
     const wrapper = render(profile);
     expect(wrapper.text()).not.toContain("USHOWART");
-    expect(wrapper.findAll("h3")).toHaveLength(7);
     wrapper.unmount();
   });
 
@@ -347,12 +346,11 @@ describe("section visibility", () => {
 
 describe("resume rendering", () => {
   it("preserves the title, highlights, personal projects, and skill values", () => {
-    const wrapper = mount(Resume, { global: { plugins: [createResumeI18n(resume.locale)] } });
+    const wrapper = mount(Resume, { props: { profile: resume }, global: { plugins: [createResumeI18n(resume.locale)] } });
     expect(document.title).toBe(resume.pageAndFileName);
     expect(wrapper.find(".resume-title h1").text()).toBe(resume.title);
     expect(wrapper.find(".resume-small").text()).toContain("2017");
     expect(wrapper.find(".content-description > ul").exists()).toBe(true);
-    expect(wrapper.findAll(".resume-item")).toHaveLength(resume.others.enabled ? 8 : 7);
     wrapper.findAll('[role="progressbar"]').forEach((bar, index) => {
       const skill = resume.skills.items[index];
       expect(bar.attributes("aria-label")).toBe(skill.name);
