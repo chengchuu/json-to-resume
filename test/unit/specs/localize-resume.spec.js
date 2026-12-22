@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { availableLocales, localizeResume } from "@/i18n/localize-resume.js";
-import resume from "@/conf/resume.example.js";
+import resume from "../full-resume.js";
 
 describe("available resume languages", () => {
   it.each([null, {}, { title: " " }, { companies: {} }, { projects: { missing: { name: "Unused" } } }])(
