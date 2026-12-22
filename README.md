@@ -20,18 +20,18 @@ git clone --filter=blob:none https://github.com/chengchuu/json-to-resume.git
 
 ### 选择简历
 
-直接启动项目会显示示例简历。要创建自己的简历，先把 `src/conf/resume.example.js` 复制为 `src/conf/resume.cheng.js`，再在项目根目录的 `.env.local` 中写入以下内容。
+直接启动项目会显示示例简历。要创建自己的简历，先把 `src/conf/resume.example.js` 复制为 `src/conf/resume.cat.js`，再在项目根目录的 `.env.local` 中写入以下内容。
 
 ```dotenv
-RESUME_PROFILE=cheng
+RESUME_PROFILE=cat
 ```
 
-`cheng` 是自选的文件后缀，可以使用英文字母、数字、下划线和连字符。开发和构建时，项目只会选择后缀匹配的简历和译文。修改后缀或增删文件后，请重启开发服务器。指定的简历不存在时，启动和构建都会报错。
+`cat` 是自选的文件后缀，可以使用英文字母、数字、下划线和连字符。开发和构建时，项目只会选择后缀匹配的简历和译文。修改后缀或增删文件后，请重启开发服务器。指定的简历不存在时，启动和构建都会报错。
 
 | RESUME_PROFILE | 简历原文 | 英文译文（可选） |
 | --- | --- | --- |
 | `example`（默认） | `src/conf/resume.example.js` | `src/i18n/en-US.example.js` |
-| `cheng` | `src/conf/resume.cheng.js` | `src/i18n/en-US.cheng.js` |
+| `cat` | `src/conf/resume.cat.js` | `src/i18n/en-US.cat.js` |
 | `another` | `src/conf/resume.another.js` | `src/i18n/en-US.another.js` |
 
 在 macOS 或 Linux 上，可以临时指定后缀，例如 `RESUME_PROFILE=another npm run dev` 或 `RESUME_PROFILE=example npm run build`。Git 默认忽略本地环境配置和非示例简历及其译文。
@@ -182,7 +182,7 @@ others: {
 
 切换后，正文、章节标题、日期格式和浏览器标题会一起更新。打印或导出 PDF 时保留当前语言，整个语言切换区自动隐藏。切换不会修改网址或保存偏好，刷新后优先使用 `locale` 指定的语言。如果该语言没有可用译文，章节标题和正文都会使用 `defaultLocale` 指定的原文语言。
 
-例如，在 `src/conf/resume.cheng.js` 中保留中文原文，将显示语言改为英语。以下为配置片段。
+例如，在 `src/conf/resume.cat.js` 中保留中文原文，将显示语言改为英语。以下为配置片段。
 
 ```js
 locale: "en-US",
@@ -202,7 +202,7 @@ companies: {
 },
 ```
 
-在 `src/i18n/en-US.cheng.js` 中只填写需要翻译的文字。译文直接按条目 ID 匹配，无需添加 `items` 或 `enabled`。
+在 `src/i18n/en-US.cat.js` 中只填写需要翻译的文字。译文直接按条目 ID 匹配，无需添加 `items` 或 `enabled`。
 
 ```js
 export default {
